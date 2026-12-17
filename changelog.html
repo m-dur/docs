@@ -1,1199 +1,526 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="icon" type="image/svg+xml" href="/docs/favicon.svg">
-    <title>Changelog - Financial Data Fetcher</title>
-    <style>
-        :root {
-            --paper: #f5f1e8;
-            --paper-raised: #fbf8f1;
-            --paper-hi: #ffffff;
-            --ink: #2a2420;
-            --ink-soft: #524a3f;
-            --ink-muted: #857964;
-            --rule: #d9d1bf;
-            --rule-soft: #e8e1d0;
-            --forest: #2c5e3f;
-            --forest-soft: rgba(44, 94, 63, 0.08);
-            --forest-medium: rgba(44, 94, 63, 0.18);
-            --terracotta: #b8552e;
-            --terracotta-soft: rgba(184, 85, 46, 0.1);
-            --gold: #c19a3d;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            line-height: 1.65;
-            color: var(--ink);
-            background: var(--paper);
-            font-size: 16px;
-            -webkit-font-smoothing: antialiased;
-            background-image:
-                radial-gradient(circle at 1px 1px, rgba(42,36,32,0.03) 1px, transparent 0);
-            background-size: 24px 24px;
-        }
-
-        /* ── Masthead ───────────────────────────────────────────────────── */
-        .header {
-            background: var(--paper-raised);
-            color: var(--ink);
-            padding: 1.25rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--rule);
-            backdrop-filter: blur(8px);
-            background-color: rgba(251, 248, 241, 0.95);
-        }
-        .header-content {
-            max-width: 1600px;
-            margin: 0 auto;
-            padding: 0 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .logo {
-            font-family: 'Fraunces', serif;
-            font-size: 1.625rem;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-            color: var(--ink);
-        }
-        .logo::before {
-            content: '§';
-            color: var(--forest);
-            margin-right: 0.5rem;
-            font-weight: 400;
-        }
-        .nav-links { display: flex; gap: 0.5rem; }
-        .nav-link {
-            color: var(--ink-soft);
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8125rem;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            font-weight: 500;
-            transition: all 0.15s;
-            border: 1px solid transparent;
-        }
-        .nav-link:hover {
-            color: var(--forest);
-            border-color: var(--forest-medium);
-            background: var(--forest-soft);
-        }
-
-        /* ── Layout ─────────────────────────────────────────────────────── */
-        .layout { display: flex; max-width: 1600px; margin: 0 auto; }
-        .sidebar {
-            width: 220px;
-            flex-shrink: 0;
-            position: sticky;
-            top: 74px;
-            height: calc(100vh - 74px);
-            overflow-y: auto;
-            padding: 2.5rem 0.5rem 2.5rem 1.25rem;
-            border-right: 1px solid var(--rule);
-        }
-        .sidebar::-webkit-scrollbar { width: 6px; }
-        .sidebar::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
-        .sidebar::-webkit-scrollbar-track { background: transparent; }
-
-        .toc-title {
-            font-family: 'Fraunces', serif;
-            font-style: italic;
-            font-size: 0.875rem;
-            color: var(--ink-muted);
-            margin-bottom: 1.5rem;
-            padding: 0 0.5rem;
-        }
-        .toc-section-title {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.16em;
-            color: var(--terracotta);
-            margin: 1.75rem 0 0.625rem;
-            padding: 0 0.5rem;
-        }
-        .toc-list { list-style: none; padding: 0; }
-        .toc-list li { margin-bottom: 0.125rem; }
-        .toc-list a {
-            display: block;
-            padding: 0.4rem 0.75rem;
-            color: var(--ink-soft);
-            text-decoration: none;
-            border-radius: 4px;
-            font-size: 0.875rem;
-            transition: all 0.15s;
-            border-left: 2px solid transparent;
-        }
-        .toc-list a:hover {
-            background: var(--forest-soft);
-            color: var(--forest);
-            border-left-color: var(--forest);
-        }
-
-        /* ── Main ───────────────────────────────────────────────────────── */
-        .main-content {
-            flex: 1;
-            padding: 2.5rem 0 4rem;
-            min-height: calc(100vh - 74px);
-        }
-        .markdown-body {
-            max-width: none;
-            margin: 0;
-            padding: 0 3rem 0 1.5rem;
-        }
-        .markdown-body h1 {
-            font-family: 'Fraunces', serif;
-            font-weight: 500;
-            font-size: 3.75rem;
-            line-height: 1;
-            letter-spacing: -0.02em;
-            color: var(--ink);
-            margin-bottom: 0.5rem;
-            margin-top: 1rem;
-        }
-        .markdown-body > p:first-of-type {
-            font-family: 'Fraunces', serif;
-            font-style: italic;
-            font-size: 1.2rem;
-            color: var(--ink-muted);
-            margin-bottom: 2.5rem;
-            max-width: 620px;
-            line-height: 1.5;
-        }
-        .markdown-body h2 {
-            font-family: 'Fraunces', serif;
-            font-weight: 500;
-            font-size: 1.75rem;
-            letter-spacing: -0.01em;
-            margin-top: 3rem;
-            margin-bottom: 1rem;
-            color: var(--ink);
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--rule);
-        }
-        .markdown-body h3 {
-            font-family: 'IBM Plex Sans', sans-serif;
-            font-weight: 600;
-            font-size: 1.0625rem;
-            margin-top: 1.75rem;
-            margin-bottom: 0.75rem;
-            color: var(--ink);
-        }
-        .markdown-body p { margin: 0.75rem 0; color: var(--ink-soft); }
-        .markdown-body ul, .markdown-body ol { margin: 0.75rem 0 0.75rem 1.5rem; color: var(--ink-soft); }
-        .markdown-body a { color: var(--forest); text-decoration: none; border-bottom: 1px solid var(--forest-medium); transition: all 0.15s; }
-        .markdown-body a:hover { color: var(--terracotta); border-bottom-color: var(--terracotta); }
-        .markdown-body code {
-            font-family: 'JetBrains Mono', monospace;
-            background: var(--paper-hi);
-            border: 1px solid var(--rule);
-            padding: 0.125rem 0.4rem;
-            border-radius: 3px;
-            font-size: 0.875em;
-            color: var(--terracotta);
-        }
-
-        /* ── Stat Cards ─────────────────────────────────────────────────── */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 1rem;
-            margin: 2.5rem 0;
-        }
-        .stat-card {
-            background: var(--paper-hi);
-            border: 1px solid var(--rule);
-            border-radius: 6px;
-            padding: 1.5rem 1.25rem;
-            text-align: left;
-            position: relative;
-            transition: all 0.2s;
-        }
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; bottom: 0;
-            width: 2px;
-            background: var(--forest);
-            border-radius: 6px 0 0 6px;
-            opacity: 0.5;
-        }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(42,36,32,0.06); }
-        .stat-card:hover::before { opacity: 1; }
-        .stat-value {
-            font-family: 'Fraunces', serif;
-            font-size: 2.25rem;
-            font-weight: 500;
-            color: var(--ink);
-            line-height: 1;
-            letter-spacing: -0.02em;
-        }
-        .stat-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.6875rem;
-            color: var(--ink-muted);
-            margin-top: 0.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-        }
-
-        /* ── Month Sections ─────────────────────────────────────────────── */
-        .month-section {
-            margin-bottom: 3.5rem;
-            background: var(--paper-hi);
-            border: 1px solid var(--rule);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 2px rgba(42,36,32,0.03);
-        }
-        .month-header {
-            background: var(--forest);
-            color: var(--paper-raised);
-            padding: 1.125rem 1.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            position: relative;
-        }
-        .month-header::before {
-            content: '';
-            position: absolute;
-            top: 0; right: 0; bottom: 0; width: 8px;
-            background: var(--gold);
-            opacity: 0.9;
-        }
-        .month-title {
-            font-family: 'Fraunces', serif;
-            font-size: 1.5rem;
-            font-weight: 500;
-            letter-spacing: -0.01em;
-        }
-        .note { color: var(--ink-muted, #857964); font-style: italic; font-size: .92em; }
-        .month-meta {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            opacity: 0.85;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-        .month-content { padding: 1.75rem; }
-        .month-summary {
-            background: var(--forest-soft);
-            border-left: 3px solid var(--forest);
-            padding: 1.125rem 1.5rem;
-            margin-bottom: 1.75rem;
-            border-radius: 0 4px 4px 0;
-            font-size: 0.95rem;
-            color: var(--ink);
-            line-height: 1.7;
-        }
-        .month-summary ul { margin: 0.5rem 0 0 1.25rem; padding: 0; }
-        .month-summary li { margin-bottom: 0.375rem; color: var(--ink-soft); }
-
-        .category { margin-bottom: 1.75rem; }
-        .category-title {
-            font-family: 'Fraunces', serif;
-            font-size: 1.125rem;
-            font-weight: 500;
-            color: var(--ink);
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.625rem;
-            letter-spacing: -0.005em;
-        }
-        .category-title::before {
-            content: '';
-            width: 6px;
-            height: 6px;
-            background: var(--terracotta);
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .category-list { list-style: none; padding-left: 1rem; }
-        .category-list li {
-            padding: 0.5rem 0;
-            color: var(--ink-soft);
-            font-size: 0.9375rem;
-            border-bottom: 1px dotted var(--rule);
-            line-height: 1.5;
-        }
-        .category-list li:last-child { border-bottom: none; }
-        .file-name {
-            font-family: 'JetBrains Mono', monospace;
-            background: var(--paper);
-            border: 1px solid var(--rule);
-            padding: 0.125rem 0.45rem;
-            border-radius: 3px;
-            font-size: 0.8125rem;
-            color: var(--forest);
-            white-space: nowrap;
-        }
-
-        /* ── Tables ─────────────────────────────────────────────────────── */
-        .summary-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1.5rem 0;
-            background: var(--paper-hi);
-            border: 1px solid var(--rule);
-            border-radius: 6px;
-            overflow: hidden;
-            font-variant-numeric: tabular-nums;
-        }
-        .summary-table th, .summary-table td {
-            padding: 0.875rem 1.125rem;
-            border-bottom: 1px solid var(--rule-soft);
-            text-align: left;
-        }
-        .summary-table th {
-            background: var(--paper);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--ink-muted);
-        }
-        .summary-table tr:last-child td { border-bottom: none; }
-        .summary-table tr:hover td { background: var(--forest-soft); }
-
-        /* ── Badges ─────────────────────────────────────────────────────── */
-        .version-badge {
-            display: inline-block;
-            background: var(--terracotta-soft);
-            color: var(--terracotta);
-            padding: 0.2rem 0.625rem;
-            border-radius: 3px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            border: 1px solid rgba(184,85,46,0.25);
-        }
-
-        /* ── Back to top ────────────────────────────────────────────────── */
-        .back-to-top {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            background: var(--ink);
-            color: var(--paper-raised);
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(42,36,32,0.2);
-            transition: all 0.2s;
-            opacity: 0;
-            visibility: hidden;
-            border: 1px solid var(--ink);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1rem;
-        }
-        .back-to-top.visible { opacity: 1; visibility: visible; }
-        .back-to-top:hover { background: var(--forest); border-color: var(--forest); transform: translateY(-3px); }
-
-        /* ── Responsive ─────────────────────────────────────────────────── */
-        @media (max-width: 1024px) {
-            .sidebar { display: none; }
-            .markdown-body { padding: 0 1.5rem; }
-            .markdown-body h1 { font-size: 2.75rem; }
-        }
-        @media (max-width: 768px) {
-            .header-content { flex-direction: column; gap: 0.75rem; }
-            .stats-grid { grid-template-columns: 1fr 1fr; }
-            .month-header { flex-direction: column; align-items: flex-start; gap: 0.375rem; }
-            .markdown-body h1 { font-size: 2.25rem; }
-        }
-    </style>
-</head>
-<body>
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">Changelog</div>
-            <nav class="nav-links">
-                <a href="financial-data-fetcher.html" class="nav-link">Documentation</a>
-                <a href="index.html" class="nav-link">Portfolio</a>
-            </nav>
-        </div>
-    </header>
-
-    <div class="layout">
-        <aside class="sidebar">
-            <div class="toc-title">Jump to Month</div>
-            <div class="toc-section-title">2026</div>
-            <ul class="toc-list">
-                <li><a href="#october-2026">October 2026</a></li>
-                <li><a href="#september-2026">September 2026</a></li>
-                <li><a href="#august-2026">August 2026</a></li>
-                <li><a href="#july-2026">July 2026</a></li>
-                <li><a href="#june-2026">June 2026</a></li>
-                <li><a href="#may-2026">May 2026</a></li>
-                <li><a href="#april-2026">April 2026</a></li>
-                <li><a href="#march-2026">March 2026</a></li>
-                <li><a href="#january-2026">January 2026</a></li>
-            </ul>
-            <div class="toc-section-title">2025</div>
-            <ul class="toc-list">
-                <li><a href="#december-2025">December 2025</a></li>
-                <li><a href="#november-2025">November 2025</a></li>
-                <li><a href="#october-2025">October 2025</a></li>
-                <li><a href="#september-2025">September 2025</a></li>
-                <li><a href="#august-2025">August 2025</a></li>
-                <li><a href="#july-2025">July 2025</a></li>
-                <li><a href="#june-2025">June 2025</a></li>
-                <li><a href="#january-2025">January 2025</a></li>
-            </ul>
-            <div class="toc-section-title">2024</div>
-            <ul class="toc-list">
-                <li><a href="#december-2024">December 2024</a></li>
-                <li><a href="#november-2024">November 2024</a></li>
-                <li><a href="#july-2024">July 2024</a></li>
-            </ul>
-            <div class="toc-section-title">Reference</div>
-            <ul class="toc-list">
-                <li><a href="#summary">Summary</a></li>
-            </ul>
-        </aside>
-
-        <main class="main-content">
-            <div class="markdown-body">
-                <h1>Changelog</h1>
-                <p>Development history, month by month. Entries through April 2026 were written from the commit history; later entries come from the build notes kept while the work shipped, since most of it landed in one checkpoint commit.</p>
-
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-value">Jul 2024</div>
-                        <div class="stat-label">Started</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">Oct 2026</div>
-                        <div class="stat-label">Latest entry</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-value">Self-hosted</div>
-                        <div class="stat-label">Flask · React · Postgres · Airflow</div>
-                    </div>
-                </div>
-
-                
-                
-                <!-- October 2026 -->
-                <div class="month-section" id="october-2026">
-                    <div class="month-header">
-                        <div class="month-title">October 2026</div>
-                        <div class="month-meta">Data correctness &amp; holdings detail</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Raw response archive, provider removals, a rebuilt staging layer, per-lot holdings and a learning categorizer</strong>
-                            <ul>
-                                <li><strong>Raw response archive:</strong> Every transaction page the provider returns is stored as-is, deduplicated by content hash, with a per-record version history and a drift check against the live tables</li>
-                                <li><strong>Provider removals honored:</strong> Transactions the provider withdraws (usually card holds replaced by the final charge) are flagged out of reporting, never deleted, and can be restored from the Excluded list</li>
-                                <li><strong>Staging layer rebuild:</strong> The reporting staging view moved from name-and-amount duplicate guessing to explicit flags: real repeat purchases are no longer hidden, results are deterministic, and refreshes take milliseconds. The old pipeline runs alongside for a month with twice-daily automated comparison</li>
-                                <li><strong>Downstream refresh chain:</strong> Every summary view built on the staging layer is refreshed with it, so dashboards never lag the transactions</li>
-                                <li><strong>Pending charges:</strong> A pending charge counts until its posted charge arrives, and stops counting after a week if it never posts</li>
-                                <li><strong>Auto-categorizer:</strong> Transactions no rule matches get a locally learned guess; confident guesses apply automatically, the rest wait as one-tap suggestions, and accepting one writes a rule</li>
-                                <li><strong>CSV card import:</strong> Card exports with no API ingest through the same idempotent CSV path as the live sync</li>
-                                <li><strong>Per-holding and per-lot view:</strong> Selecting a stock (or all stocks) opens a sortable per-holding and per-lot panel, including an &ldquo;if never sold&rdquo; what-if using split and dividend history</li>
-                                <li><strong>Dashboard comparisons:</strong> Annual subscriptions tab, custom date ranges, and month-over-month and year-over-year views on the dashboard</li>
-                                <li><strong>Sign-in only:</strong> The legacy API-key path was removed; every request now needs an OIDC bearer token</li>
-                                <li><strong>Brokerage fixes:</strong> Activities with an unusual symbol format are no longer saved blank; the brokerage chart no longer starts at zero when an old feed has gone quiet</li>
-                                <li><strong>App loading fix:</strong> A hidden background tab no longer triggers repeated reloads</li>
-                            </ul>
-                        </div>
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">plaid_raw schema</span> &mdash; Bronze layer: deduplicated pages plus per-transaction versions and drift views</li>
-                                <li><span class="file-name">removed_transactions.py</span> &mdash; Applies the provider&rsquo;s removed list as exclusion flags</li>
-                                <li><span class="file-name">stg_transactions</span> &mdash; Flag-based materialized view with a frozen per-row decision table for legacy history</li>
-                                <li><span class="file-name">legacy_compare.py</span> &mdash; Twice-daily comparison of old and new pipelines (rows, summary views, API responses) with alerts</li>
-                                <li><span class="file-name">telemetry.py</span> &mdash; Background refresh now cascades to every dependent summary view</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- September 2026 -->
-                <div class="month-section" id="september-2026">
-                    <div class="month-header">
-                        <div class="month-title">September 2026</div>
-                        <div class="month-meta">Payments redesign &amp; linking</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Payments redesign, linking new banks from the app, card-benefit monitoring and cash reconciliation</strong>
-                            <ul>
-                                <li><strong>Payments redesign:</strong> A visual pass on the payments page: shared fonts, a fixed treemap, and a quieter palette</li>
-                                <li><strong>Connect Institution:</strong> New banks can be linked from the Institutions page, separate from re-authenticating existing ones</li>
-                                <li><strong>Card benefits check:</strong> A weekly job fingerprints card issuers&rsquo; benefit pages and flags changes for review in Card Rewards</li>
-                                <li><strong>Another brokerage in the scheduled sync:</strong> A second brokerage joined the banking pipeline&rsquo;s parallel institution tasks</li>
-                                <li><strong>Brokerage cash reconciliation:</strong> A reconciliation view compares broker activity against the cash feed, so a trade that has not settled no longer shows as a phantom gain or loss in net worth</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- August 2026 -->
-                <div class="month-section" id="august-2026">
-                    <div class="month-header">
-                        <div class="month-title">August 2026</div>
-                        <div class="month-meta">Resilience</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Faster recovery from wake-ups and feed gaps</strong>
-                            <ul>
-                                <li><strong>App boot watchdog:</strong> The installed app no longer hangs on &ldquo;Loading&rdquo; after the device wakes</li>
-                                <li><strong>Feed gap reconstruction:</strong> When a broker connection lapses, the missing days are backfilled and re-priced instead of being smeared across the gap</li>
-                                <li><strong>Expenses drill-down:</strong> Expense groups drill down into their categories</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- July 2026 -->
-                <div class="month-section" id="july-2026">
-                    <div class="month-header">
-                        <div class="month-title">July 2026</div>
-                        <div class="month-meta">Speed, ratios &amp; subscriptions</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>An app-wide performance pass, a Ratios page, yearly subscriptions and expenses search</strong>
-                            <ul>
-                                <li><strong>Performance pass:</strong> Category edits apply instantly (background view refresh), the charting library loads only on pages that use it, balance reads are cached by data version, and the frontend is served as a production build</li>
-                                <li><strong>Annual subscriptions:</strong> Yearly charges are tracked and shown in their anniversary month</li>
-                                <li><strong>Ratios page:</strong> Spending mix and savings rate over time</li>
-                                <li><strong>Investment re-pricing:</strong> Portfolio equity is re-priced from market closes when written, because broker-reported prices can lag a day</li>
-                                <li><strong>Expenses search:</strong> One search box filters every chart and table on the Expenses page</li>
-                                <li><strong>Refresh stall fix:</strong> Summary views refresh concurrently, so reads are never blocked by a refresh</li>
-                                <li><strong>Documentation redesign:</strong> The project page was rebuilt with an interactive architecture diagram</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- June 2026 -->
-                <div class="month-section" id="june-2026">
-                    <div class="month-header">
-                        <div class="month-title">June 2026</div>
-                        <div class="month-meta">Real-time sync &amp; alerts</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Signed webhooks, a quadrant dashboard, and proactive alerts</strong>
-                            <ul>
-                                <li><strong>Real-time webhooks:</strong> Signed provider webhooks arrive through a path-scoped tunnel, are verified (ES256 signature and source allowlist), and sync just the affected institution; the scheduled pipeline stays as a backstop</li>
-                                <li><strong>Quadrant dashboard:</strong> The home page became a single-screen 2&times;2 layout: Overview, Spending, Investing, and Debts &amp; Bills</li>
-                                <li><strong>Loan ledger without a scraper:</strong> Student-loan payments and balances are derived daily from the bank-side transfers, with an amortization projection</li>
-                                <li><strong>Low-balance runway alert:</strong> Forecasts the account that pays the autopays and warns once before a payment would overdraw it</li>
-                                <li><strong>Payments-due digest:</strong> A morning message lists card payments and subscriptions due soon, and stays silent when nothing is due</li>
-                                <li><strong>Email summaries retired:</strong> Pipeline summaries go to chat only</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- May 2026 -->
-                <div class="month-section" id="may-2026">
-                    <div class="month-header">
-                        <div class="month-title">May 2026</div>
-                        <div class="month-meta">Sign-in &amp; history bridging</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Self-hosted sign-in and a continuous history for a closed card</strong>
-                            <ul>
-                                <li><strong>OIDC sign-in:</strong> The dashboard and API moved behind a self-hosted identity provider; clients send bearer tokens</li>
-                                <li><strong>Closed-card history:</strong> Balance history for a card that is no longer connected was rebuilt from statements so net worth stays continuous</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- April 2026 -->
-                <div class="month-section" id="april-2026">
-                    <div class="month-header">
-                        <div class="month-title">April 2026</div>
-                        <div class="month-meta">Production hardening &amp; brokerage detail</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Production Fidelity integration, holdings redesign, reliability improvements &amp; documentation restyle</strong>
-                            <ul>
-                                <li><strong>Fidelity production integration:</strong> Upgraded SnapTrade from test to production credentials, connected Fidelity, and added daily sync of accounts, balances, holdings, and activities</li>
-                                <li><strong>401(k) cost basis derivation:</strong> Reconstructs cost basis from contribution history for retirement accounts where brokers do not expose it directly, so P&amp;L and total return display correctly</li>
-                                <li><strong>Holdings view variants:</strong> Two new view modes &mdash; an editorial Ledger view and a trading-desk Terminal view &mdash; alongside the original Classic table, with per-user preference persisted across sessions</li>
-                                <li><strong>Group-by modes:</strong> Holdings can now be grouped by brokerage, account, symbol, or flattened, with same-ticker positions across brokerages consolidated into a single aggregated row</li>
-                                <li><strong>Schwab token reliability fix:</strong> Corrected a refresh-token handling bug that silently shifted the database&rsquo;s recorded expiry and caused intermittent integration failures around the 7-day mark</li>
-                                <li><strong>Brokerage expiry alerting:</strong> Proactive notifications before brokerage OAuth tokens expire, so re-authentication happens before syncing breaks</li>
-                                <li><strong>External liveness monitoring:</strong> Independent operational check that surfaces silent pipeline failures &mdash; stale snapshots, scheduler outages, database crash loops &mdash; even when the orchestrator itself is down</li>
-                                <li><strong>Net worth snapshot resilience:</strong> The daily snapshot now runs and records the latest-available data even when upstream brokerage syncs fail, preferring stale-but-present history over gaps</li>
-                                <li><strong>Per-symbol chart continuity:</strong> Stock history charts now merge activity from multiple sources and preserve transfer direction, so positions that moved between brokerages show one continuous line instead of dropping or doubling</li>
-                                <li><strong>Activity deduplication:</strong> Removed duplicate transaction records created during an earlier CSV import, fixing apparent position doubling in per-symbol charts</li>
-                                <li><strong>Residual holding reconstruction:</strong> Post-transfer residual fractional shares now show accurate historical values using current quantities and historical prices</li>
-                                <li><strong>Notification overhaul:</strong> Daily Telegram and Discord updates switched to the authoritative net worth source, added a per-stock gain/loss summary, and combined bank and investment breakdowns</li>
-                                <li><strong>Public landing page:</strong> Static marketing page on a custom domain to satisfy brokerage-partner review without exposing personal financial data</li>
-                                <li><strong>Documentation restyle:</strong> Changelog moved off the generic purple template to a warm editorial palette with distinctive typography</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">SnapTrade Production Service</span> &mdash; Reusable module for production-client sync covering accounts, equity, holdings, activities, and cost-basis backfill</li>
-                                <li><span class="file-name">Stock Price Tracker DAG</span> &mdash; Added Fidelity prod sync task, token-expiry alert task, and fixed the net-worth snapshot trigger rule so it runs even when upstream syncs fail</li>
-                                <li><span class="file-name">Financial Data DAG</span> &mdash; Discord notifications expanded with net worth change and per-stock gain/loss table</li>
-                                <li><span class="file-name">Schwab Service</span> &mdash; Refresh-token flow preserves initial-grant expiry instead of sliding it forward on every access-token rotation</li>
-                                <li><span class="file-name">SnapTrade Routes</span> &mdash; Stock history endpoint merges multiple sources and respects transfer direction for accurate per-symbol charts</li>
-                                <li><span class="file-name">HoldingsLedgerView / HoldingsTerminalView</span> &mdash; New React components with a shared grouping helper and collapsible institution sections</li>
-                                <li><span class="file-name">SnapTradePage.jsx</span> &mdash; Holdings tab gained view-mode and group-by switchers with preference persistence</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- March 2026 -->
-                <div class="month-section" id="march-2026">
-                    <div class="month-header">
-                        <div class="month-title">March 2026</div>
-                        <div class="month-meta">Brokerages &amp; mobile expansion</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Brokerage Integrations, Reimbursement Tracking, Page Redesigns & Mobile Expansion</strong>
-                            <ul>
-                                <li><strong>Schwab brokerage integration:</strong> OAuth-based connection to Charles Schwab with automated token management and portfolio syncing</li>
-                                <li><strong>SnapTrade brokerage integration:</strong> SDK-based brokerage connection supporting account discovery and position syncing across multiple institutions</li>
-                                <li><strong>Plaid investment syncing:</strong> Extended Plaid integration to sync investment holdings, transactions, and securities data</li>
-                                <li><strong>Unified mapping rules:</strong> Centralized transaction categorization system with configurable mapping rules across all data sources</li>
-                                <li><strong>Brokerage page:</strong> New dual-source portfolio view with institution and account toggles, interactive portfolio charts, and combined holdings display</li>
-                                <li><strong>Reimbursement tracking system:</strong> New expense-to-payment linking workflow for tracking reimbursable expenses with status tracking and resolution</li>
-                                <li><strong>Reimbursements page:</strong> Dedicated page with bar charts, year/month filtering, and search for managing reimbursement records</li>
-                                <li><strong>Mobile reimbursement support:</strong> Split reimbursement modal integrated into mobile Activity tab for on-the-go expense splitting</li>
-                                <li><strong>Income page redesign:</strong> Rebuilt with Plotly charts, category color-coding, and sortable data tables</li>
-                                <li><strong>Payment history redesign:</strong> Rebuilt with Plotly charts, account color-coding, and credit card filtering</li>
-                                <li><strong>Subscriptions page redesign:</strong> Rebuilt with icon support, name normalization, and Plotly visualizations</li>
-                                <li><strong>Mobile Brokerage tab:</strong> New mobile tab with line charts for portfolio tracking</li>
-                                <li><strong>Mobile Income tab:</strong> Stacked bar charts with category breakdowns for income analysis</li>
-                                <li><strong>Mobile Payments tab:</strong> Credit card account mapping with payment tracking</li>
-                                <li><strong>Mobile Subscriptions tab:</strong> Subscription overview with color-coded categories</li>
-                                <li><strong>Analytics expansion:</strong> Major expansion of analytics routes with new aggregation endpoints and reporting capabilities</li>
-                                <li><strong>Transaction handling improvements:</strong> Enhanced transaction processing with better edge case handling and data validation</li>
-                                <li><strong>Investment route enhancements:</strong> Expanded investment data endpoints with additional filtering and reporting options</li>
-                                <li><strong>Docker security hardening:</strong> Container ports bound to Tailscale IP only, database ports no longer externally exposed</li>
-                                <li><strong>Airflow improvements:</strong> Database migration timeout handling and parsing process limits for stability</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">Schwab Integration</span> - OAuth token management with automatic refresh and portfolio data syncing</li>
-                                <li><span class="file-name">SnapTrade Integration</span> - SDK-based account and position syncing with multi-institution support</li>
-                                <li><span class="file-name">BrokeragePage.jsx</span> - Dual-source portfolio view with institution/account toggles and charts</li>
-                                <li><span class="file-name">ReimbursementsPage.jsx</span> - New page with bar charts, filtering by year/month, and search functionality</li>
-                                <li><span class="file-name">SplitReimbursementModal.jsx</span> - Mobile modal for splitting expenses and linking reimbursement payments</li>
-                                <li><span class="file-name">IncomePageV2.jsx</span> - Redesigned with Plotly charts, category colors, and sortable tables</li>
-                                <li><span class="file-name">PaymentHistoryPageV2.jsx</span> - Redesigned with Plotly charts and credit card filtering</li>
-                                <li><span class="file-name">SubscriptionsPageV2.jsx</span> - Redesigned with icon support and Plotly visualizations</li>
-                                <li><span class="file-name">PortfolioChart.jsx</span> - Major expansion with enhanced multi-source charting</li>
-                                <li><span class="file-name">InstitutionToggle / AccountToggle</span> - Shared filter components for brokerage data views</li>
-                                <li><span class="file-name">Mobile Tabs</span> - Four new mobile tabs (Brokerage, Income, Payments, Subscriptions)</li>
-                                <li><span class="file-name">Analytics Routes</span> - Major expansion with new aggregation and reporting endpoints</li>
-                                <li><span class="file-name">Investment Routes</span> - Enhanced endpoints with expanded filtering and mapping statistics</li>
-                                <li><span class="file-name">Transaction Routes</span> - Improved handling with edge case fixes and validation enhancements</li>
-                                <li><span class="file-name">Docker Compose</span> - Security hardening with Tailscale IP binding and port restrictions</li>
-                                <li><span class="file-name">Financial Data DAG</span> - NaN balance auto-detection and auto-fix pipeline</li>
-                                <li><span class="file-name">Stock Price Tracker DAG</span> - Major expansion with improved tracking capabilities</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- January 2026 -->
-                <div class="month-section" id="january-2026">
-                    <div class="month-header">
-                        <div class="month-title">January 2026</div>
-                        <div class="month-meta">Balances, PWA &amp; server move</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Historical Bank Balances, PWA Support, Mobile Enhancements & Server Migration</strong>
-                            <ul>
-                                <li><strong>Historical bank balance system:</strong> New routes for bridged account history combining historical statement data with real-time API data. Materialized views for monthly and daily balance tracking with gap bridging</li>
-                                <li><strong>Bank statement import:</strong> Infrastructure for importing historical bank statement PDFs with transaction extraction and account mapping</li>
-                                <li><strong>PWA support:</strong> Added service worker and manifest.json for installable progressive web app with offline capability</li>
-                                <li><strong>Mobile Invest tab enhancements:</strong> Improved portfolio display with better stock price tracking integration</li>
-                                <li><strong>Mobile Activity tab:</strong> Enhanced transaction list with category editing modal, bulk selection, and autocomplete suggestions</li>
-                                <li><strong>All Balances page overhaul:</strong> Major expansion with historical balance charts, account comparison views, and balance change analysis</li>
-                                <li><strong>Analytics materialized views:</strong> New account history views with daily, monthly, and range-based balance tracking for fast balance queries</li>
-                                <li><strong>Expense analytics:</strong> Added expense analytics views for daily and monthly aggregations views</li>
-                                <li><strong>Stock price DAG improvements:</strong> Enhanced stock price tracker with better split detection and price history backfill</li>
-                                <li><strong>Server migration:</strong> Codebase migrated from Mac to Ubuntu server with Docker deployment. Schema definitions synchronized between environments</li>
-                                <li><strong>Schema documentation:</strong> Complete schema inventory update documenting all 31 tables, 20 views, 7 materialized views</li>
-                                <li><strong>Discord Finance Bot:</strong> Natural language financial query bot using Claude CLI for SQL generation with chart support <em class="note">(experiment; no longer running)</em></li>
-                                <li><strong>Telegram LLM Bot:</strong> Hybrid query bot using Claude CLI for SQL generation with Ollama fallback for local processing <em class="note">(experiment; no longer running)</em></li>
-                                <li><strong>Docker Error Monitor:</strong> Automated container log monitoring with Telegram alerts, interactive approve/ignore buttons, and Claude-based automatic code fixing <em class="note">(experiment; no longer running)</em></li>
-                                <li><strong>Discord Integration Research:</strong> Evaluation of Discord vs Telegram for notifications including webhook setup and interactive button implementation</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">Balance History API</span> - New endpoints for historical balance data with monthly and daily views</li>
-                                <li><span class="file-name">Analytics Views</span> - New materialized views for account history and expense analytics</li>
-                                <li><span class="file-name">AllBalancesPage.jsx</span> - Major expansion (+450 lines) with historical charts and balance comparison</li>
-                                <li><span class="file-name">BankBalanceChangeView.jsx</span> - Enhanced balance change tracking with bridged data support</li>
-                                <li><span class="file-name">MobileInvestTab.jsx</span> - Portfolio view improvements with real-time price integration</li>
-                                <li><span class="file-name">MobileActivityTab.jsx</span> - Transaction editing with category autocomplete and bulk actions</li>
-                                <li><span class="file-name">Account History</span> - Bridged data layer combining historical and real-time sources</li>
-                                <li><span class="file-name">stock_price_tracker_dag.py</span> - Enhanced DAG with split detection improvements</li>
-                                <li><span class="file-name">manifest.json + sw.js</span> - PWA configuration for installable app</li>
-                                <li><span class="file-name">discord_finance_bot.py</span> - Discord bot with Claude CLI integration for natural language SQL queries and chart generation</li>
-                                <li><span class="file-name">llm_telegram_bot.py</span> - Telegram bot with hybrid Claude/Ollama SQL generation and financial query support</li>
-                                <li><span class="file-name">docker-monitor/</span> - Container monitoring suite with error detection, Telegram notifications, and Claude-based auto-fixing</li>
-                                <li><span class="file-name">telegram_notifier.py</span> - Interactive notification service with approve/ignore buttons and conversation support</li>
-                                <li><span class="file-name">claude_fixer.py</span> - Claude CLI integration for automated error diagnosis and code fix proposals</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="month-section" id="december-2025">
-                    <div class="month-header">
-                        <div class="month-title">December 2025</div>
-                        <div class="month-meta">Containers, auth &amp; mobile</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Docker Containerization, API Authentication, Mobile App & Security Hardening</strong>
-                            <ul>
-                                <li><strong>Docker containerization:</strong> Dockerfiles for Flask backend and React frontend with docker-compose orchestration. Port binding restricted to localhost and Tailscale IP for network isolation</li>
-                                <li><strong>API key authentication:</strong> All routes now require X-API-Key header validation. Centralized before_request middleware protects every endpoint except explicit whitelist (public pages, health checks, webhooks). Constant-time HMAC comparison prevents timing attacks <em class="note">(replaced by OIDC sign-in in 2026; the API-key path was removed in October 2026)</em></li>
-                                <li><strong>Frontend API client:</strong> Created authenticated Axios instance with automatic API key injection. Updated 20+ frontend files to use authenticated client</li>
-                                <li><strong>Health check endpoint:</strong> Added /api/health for container monitoring and orchestration readiness checks</li>
-                                <li><strong>Makefile automation:</strong> New commands for Docker operations (make plaid, make build-plaid, make logs-plaid, make restart-plaid)</li>
-                                <li><strong>Chart precision fix:</strong> Fixed floating-point precision issues in portfolio and net worth chart labels</li>
-                                <li><strong>Mobile-first responsive app:</strong> Built complete mobile experience with Apple Stocks-inspired dark theme. Five bottom navigation tabs (Home, Activity, Cash Flow, Invest, Accounts) with gesture support including pull-to-refresh, swipe-to-categorize, and long-press context menus</li>
-                                <li><strong>Mobile Home dashboard:</strong> Three stat cards showing Net Worth, Cash Available, and Credit Used with daily change indicators and trend arrows</li>
-                                <li><strong>Mobile Activity tab:</strong> Transactions and subscriptions view with inline expand, swipe actions for categorization, and long-press options for quick actions</li>
-                                <li><strong>Mobile Cash Flow:</strong> Trend line chart with pill time selectors (1W, 1M, 3M, 1Y, YTD) showing income, expenses, and net cash flow</li>
-                                <li><strong>Mobile Invest tab:</strong> Simplified portfolio view with total value, day change, and holdings list</li>
-                                <li><strong>Mobile Accounts tab:</strong> Expandable accordion groups by account type (Checking, Savings, Credit Cards, Investments) with totals</li>
-                                <li><strong>Mobile-optimized API endpoints:</strong> New endpoints using pre-aggregated data for instant mobile page loads</li>
-                                <li><strong>Token encryption:</strong> AES-256-GCM encryption for external integration tokens stored in macOS Keychain with migration script for existing data <em class="note">(since the 2026 move to a Linux server the key comes from the environment rather than Keychain)</em></li>
-                                <li><strong>Transaction location tracking:</strong> Geocoding via OpenStreetMap with intelligent address cleaning. Interactive Leaflet map visualization shows where spending occurs</li>
-                                <li><strong>Raw API data capture:</strong> Serialization system stores complete API payloads for debugging and analysis</li>
-                                <li><strong>Monthly cash flow impact:</strong> Analytics tracking income, expenses, and investment gains per month with running totals</li>
-                                <li><strong>API performance optimization:</strong> Materialized views for database statistics (100x speedup, ~720ms to ~7ms)</li>
-                                <li><strong>Stock split detection:</strong> Automated pipeline checks for splits and adjusts holdings quantities/prices</li>
-                                <li><strong>Transfer smoothing system:</strong> Backdated incoming and forward-dated outgoing transfers prevent chart jumps</li>
-                                <li><strong>Data lineage visualization:</strong> Interactive diagram showing database table relationships and data flow</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">API Authentication Middleware</span> - Flask before_request hook protecting all routes with whitelist exceptions</li>
-                                <li><span class="file-name">Frontend API Client</span> - Axios instance with X-API-Key interceptor for authenticated requests</li>
-                                <li><span class="file-name">Docker Configuration</span> - Dockerfiles and docker-compose with port binding security and volume mounts</li>
-                                <li><span class="file-name">Mobile Components</span> - Complete mobile UI with 5 tabs, gesture hooks, and responsive design</li>
-                                <li><span class="file-name">Mobile API Routes</span> - Optimized endpoints serving pre-aggregated data for fast mobile loads</li>
-                                <li><span class="file-name">Encryption Utility</span> - AES-256-GCM encryption with Keychain integration for secure token storage</li>
-                                <li><span class="file-name">Mobile Detection Hook</span> - Viewport-based detection (768px breakpoint) for automatic mobile/desktop switching</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- November 2025 -->
-                <div class="month-section" id="november-2025">
-                    <div class="month-header">
-                        <div class="month-title">November 2025</div>
-                        <div class="month-meta">Materialized views</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Materialized Views & Query Performance Optimization</strong>
-                            <ul>
-                                <li><strong>View conversion:</strong> Converted key transaction and cash flow views from regular views to <strong>MATERIALIZED VIEWS</strong> - query time reduced from 400-500ms to &lt;1ms</li>
-                                <li><strong>Airflow refresh task:</strong> Added materialized view refresh function to sync pipeline that runs after transaction sync, refreshing views in dependency order</li>
-                                <li><strong>Indexes added:</strong> Created indexes on cash flow summary views for faster lookups</li>
-                                <li><strong>DAG task ordering:</strong> New refresh task inserted after institution sync, before snapshot creation</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">Sync Pipeline DAG</span> - Added materialized view refresh with try/catch per view, timing logs, and ordered refresh list</li>
-                                <li><span class="file-name">Cash Flow Views</span> - Changed to materialized views with CASCADE drops</li>
-                                <li><span class="file-name">Transaction Views</span> - Converted to materialized view with complex deduplication CTE preserved</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- October 2025 -->
-                <div class="month-section" id="october-2025">
-                    <div class="month-header">
-                        <div class="month-title">October 2025</div>
-                        <div class="month-meta">Top transactions &amp; balance changes</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Top N Transactions & Balance Change Tracking</strong>
-                            <ul>
-                                <li><strong>Top N analytics:</strong> Added endpoint to fetch largest transactions by amount with configurable limit</li>
-                                <li><strong>Balance change visualization:</strong> Enhanced balance change component to show daily balance fluctuations with delta calculations</li>
-                                <li><strong>GitHub Pages docs:</strong> Created documentation viewer for rendering README on documentation site</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">Analytics Routes</span> - New top transactions endpoint with ORDER BY amount DESC LIMIT N</li>
-                                <li><span class="file-name">ExpensesPage.jsx</span> - UI section for displaying top transactions with formatted amounts</li>
-                                <li><span class="file-name">BankBalanceChangeView.jsx</span> - Balance delta calculation and color-coded display</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- September 2025 -->
-                <div class="month-section" id="september-2025">
-                    <div class="month-header">
-                        <div class="month-title">September 2025</div>
-                        <div class="month-meta">Chart scaling</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Chart Scaling & Net Worth Improvements</strong>
-                            <ul>
-                                <li><strong>Graph scaling:</strong> Improved Y-axis scaling in ExpensesPage charts to handle varied data ranges without clipping</li>
-                                <li><strong>Net worth components:</strong> Refined chart and summary balance change calculations</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">ExpensesPage.jsx</span> - Chart.js scale configuration with dynamic min/max based on data range</li>
-                                <li><span class="file-name">NetWorthChart.jsx</span> - Balance change percentage calculation fixes</li>
-                                <li><span class="file-name">BankBalanceChangeView.module.css</span> - Styling refinements for balance cards</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- August 2025 -->
-                <div class="month-section" id="august-2025">
-                    <div class="month-header">
-                        <div class="month-title">August 2025</div>
-                        <div class="month-meta">Chart interactions</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Google-Style Chart Interactions & Payment Filtering</strong>
-                            <ul>
-                                <li><strong>Drag-to-select:</strong> Added Google Finance-style drag selection to PortfolioChart - users can drag across chart to see gain/loss between any two dates with highlighted selection area</li>
-                                <li><strong>Last-point labels:</strong> Created Chart.js plugin showing current values at line endpoints with styled callout boxes</li>
-                                <li><strong>Price history filtering:</strong> Added time range filter (1W/1M/3M/6M/1Y/All) to price history view with proper cutoff date calculations</li>
-                                <li><strong>PaymentHistoryPage overhaul:</strong> Major filtering system with multi-select, date range, and card type filters</li>
-                                <li><strong>DAG schedule change:</strong> Moved stock price updates to intraday schedule for more current data</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">PortfolioChart.jsx</span> - Selection plugin with drag state tracking, gain/loss calculation display</li>
-                                <li><span class="file-name">NetWorthChart.jsx</span> - Crosshair plugin showing vertical line and value on hover</li>
-                                <li><span class="file-name">PaymentHistoryPage.jsx</span> - Filter state management, multi-select dropdowns, card type categorization</li>
-                                <li><span class="file-name">Database Schema</span> - Added exclusions to cash flow summary for internal transfers</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- July 2025 -->
-                <div class="month-section" id="july-2025">
-                    <div class="month-header">
-                        <div class="month-title">July 2025</div>
-                        <div class="month-meta">Transfers &amp; realized gains</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Transfer Detection System, Realized Gains Tracking, Stock Sales</strong>
-                            <ul>
-                                <li><strong>Transfer pattern system:</strong> Built complete pattern matching system for bank-to-investment transfers with built-in patterns (major brokerages) and custom pattern support. Patterns can be overridden or disabled</li>
-                                <li><strong>Realized gains component:</strong> Created RealizedGains component with tabs for summary/detailed/by-symbol views, filters for symbol/year, and formatted gain/loss display with percentages</li>
-                                <li><strong>Stock sales with FIFO:</strong> Enhanced investment routes with realized gains endpoint pulling from sales data with holding period calculations</li>
-                                <li><strong>Portfolio group filtering:</strong> Added group_name filter to portfolio history with cash-only group detection for accounts without stocks</li>
-                                <li><strong>Chart filter UI:</strong> Added security filter dropdown and group filter to PortfolioChart with multi-select checkboxes</li>
-                                <li><strong>Sell form enhancement:</strong> Sell form now shows individual lots with purchase dates for FIFO selection</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">Investment Transfer Routes</span> - Transfer pattern management with built-in/custom merge, update, and delete functionality</li>
-                                <li><span class="file-name">Investment Routes</span> - New endpoints for realized gains, portfolio groups, stock categories; enhanced portfolio history with group filtering</li>
-                                <li><span class="file-name">RealizedGains.jsx</span> - Three-tab interface, TanStack Query integration, currency/percent formatting helpers</li>
-                                <li><span class="file-name">PortfolioChart.jsx</span> - Security filter state, group filter state, multi-select dropdown components</li>
-                                <li><span class="file-name">Price Update Pipeline</span> - Simplified to always fetch stock prices, removed conditional logic</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- June 2025 -->
-                <div class="month-section" id="june-2025">
-                    <div class="month-header">
-                        <div class="month-title">June 2025</div>
-                        <div class="month-meta">React frontend &amp; Airflow</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Complete React 18 Frontend & Airflow Integration</strong>
-                            <ul>
-                                <li><strong>Frontend architecture:</strong> Migrated from server-rendered Flask templates to React 18 SPA with Vite build, TanStack Query for data fetching, CSS Modules for styling</li>
-                                <li><strong>18 pages created:</strong> Home, Investments, Net Worth, Transactions, Expenses, Subscriptions, Balances, Payment History, Analysis, Institutions, Schema, SQL Editor, Payment Mappings, and more</li>
-                                <li><strong>Investment components:</strong> PortfolioChart (line chart with time range), StockHoldings (lot-level table), AssetAllocation (pie chart), TopPerformers (best/worst), AddStockForm, SellStockForm, TransactionImporter (CSV)</li>
-                                <li><strong>Net worth components:</strong> NetWorthChart, NetWorthSummary, MonthlyCashFlowChart, AssetAllocation, LiabilityBreakdown</li>
-                                <li><strong>Airflow DAGs:</strong> Sync pipeline, stock price updates, daily price backfill, net worth snapshots</li>
-                                <li><strong>Chart annotations:</strong> Added chartjs-plugin-annotation for vertical line markers on charts</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li><span class="file-name">frontend/</span> - Complete React app with react-router-dom, QueryClientProvider wrapper</li>
-                                <li><span class="file-name">SidebarContext.jsx</span> - Global sidebar collapsed state with localStorage persistence</li>
-                                <li><span class="file-name">vite.config.js</span> - HTTPS dev server, API proxy, path aliases</li>
-                                <li><span class="file-name">airflow/dags/</span> - 4 DAG files with PythonOperator tasks, XCom data passing, trigger rules</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- January 2025 -->
-                <div class="month-section" id="january-2025">
-                    <div class="month-header">
-                        <div class="month-title">January 2025</div>
-                        <div class="month-meta">Treemap &amp; subscriptions</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Treemap Visualization, Subscriptions, Transaction CRUD</strong>
-                            <ul>
-                                <li><strong>Expense treemap:</strong> Added D3.js treemap visualization for expense breakdown by category with hover tooltips and drill-down</li>
-                                <li><strong>Subscription tracking:</strong> Built recurring payment detection and subscription management UI</li>
-                                <li><strong>Transaction modification:</strong> Added endpoints for editing transaction category, name, and amount with audit trail</li>
-                                <li><strong>Transaction deletion:</strong> Implemented soft delete with cascade handling for related records</li>
-                                <li><strong>Expenses average:</strong> Added rolling average calculations for trend comparison</li>
-                                <li><strong>Institution re-login:</strong> Built flow for refreshing expired Plaid credentials with item error handling</li>
-                                <li><strong>Docker setup:</strong> Created Dockerfile and docker-compose.yml for containerized deployment</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li>Treemap component with D3.js hierarchy layout and color scaling</li>
-                                <li>Subscription detection with pattern matching on transaction names</li>
-                                <li>Transaction CRUD endpoints with validation and rollback on error</li>
-                                <li>Plaid item error handling with re-authentication flow</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- December 2024 -->
-                <div class="month-section" id="december-2024">
-                    <div class="month-header">
-                        <div class="month-title">December 2024</div>
-                        <div class="month-meta">Cash flow &amp; telemetry</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Cash Flow Analysis, Account History, API Telemetry</strong>
-                            <ul>
-                                <li><strong>Cash flow views:</strong> Created income and expense summary SQL views with transfer filtering to exclude internal movements</li>
-                                <li><strong>Account history:</strong> Added daily balance snapshot tracking with pull date tracking</li>
-                                <li><strong>Credit tracking:</strong> Implemented credit card balance and credit limit display from Plaid liabilities data</li>
-                                <li><strong>Items management:</strong> Created institution linking for multi-account management</li>
-                                <li><strong>API telemetry:</strong> Built logging for all Plaid requests with response times, status codes, and error messages</li>
-                                <li><strong>Deduplication:</strong> Implemented transaction deduplication logic matching on name, amount, date within 4-day window</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li>SQL views with CASE statements for category normalization and name consolidation</li>
-                                <li>Plaid service wrapper logging all API calls before/after with timing</li>
-                                <li>Credit limit extraction from Plaid liabilities endpoint</li>
-                                <li>Cursor sync fix for transaction pagination</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- November 2024 -->
-                <div class="month-section" id="november-2024">
-                    <div class="month-header">
-                        <div class="month-title">November 2024</div>
-                        <div class="month-meta">Core infrastructure</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Core Application Infrastructure</strong>
-                            <ul>
-                                <li><strong>Daily expense chart:</strong> Chart.js line chart with date grouping, click-to-filter by category</li>
-                                <li><strong>Transactions view:</strong> Paginated transaction list with search, category filter, date range filter</li>
-                                <li><strong>Expenses view:</strong> Expense aggregation by category with pie chart breakdown</li>
-                                <li><strong>Accounts page:</strong> Institution list with account balances and last refresh dates</li>
-                                <li><strong>Net income:</strong> Monthly income calculation with salary detection</li>
-                                <li><strong>Credential storage:</strong> Created secure encrypted credential storage for Plaid</li>
-                                <li><strong>Cursor pagination:</strong> Implemented Plaid cursor-based sync for efficient transaction updates</li>
-                                <li><strong>Dynamic group labels:</strong> Category grouping with configurable label mappings</li>
-                            </ul>
-                        </div>
-
-                        <div class="category">
-                            <div class="category-title">Key Code Changes</div>
-                            <ul class="category-list">
-                                <li>Flask blueprints for modular route organization</li>
-                                <li>Jinja2 templates for server-rendered pages (later replaced with React)</li>
-                                <li>PostgreSQL schema with foreign key relationships</li>
-                                <li>Plaid Link integration for account connection flow</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- July 2024 -->
-                <div class="month-section" id="july-2024">
-                    <div class="month-header">
-                        <div class="month-title">July 2024</div>
-                        <div class="month-meta">Project start</div>
-                    </div>
-                    <div class="month-content">
-                        <div class="month-summary">
-                            <strong>Project Initialization</strong>
-                            <ul>
-                                <li><strong>Flask app:</strong> Created main application entry point with configuration loading</li>
-                                <li><strong>Plaid integration:</strong> Built Plaid service with client initialization and basic API calls</li>
-                                <li><strong>Database setup:</strong> PostgreSQL connection with psycopg2, initial schema creation</li>
-                                <li><strong>Configuration:</strong> Environment-based config with API credentials, database connection</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Summary Section -->
-                <div id="summary">
-                    <h2>Summary</h2>
-
-                    <h3>Highlights by Month</h3>
-                    <table class="summary-table">
-                        <thead>
-                            <tr><th>Year</th><th>Month</th><th>Key Features</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td rowspan="9">2026</td><td>Oct</td><td>Raw archive, provider removals, staging rebuild, per-lot holdings, auto-categorizer, CSV card import</td></tr>
-                            <tr><td>Sep</td><td>Payments redesign, Connect Institution, card benefits check, cash reconciliation</td></tr>
-                            <tr><td>Aug</td><td>Boot watchdog, feed gap reconstruction, expenses drill-down</td></tr>
-                            <tr><td>Jul</td><td>Performance pass, Ratios page, annual subscriptions, expenses search</td></tr>
-                            <tr><td>Jun</td><td>Real-time webhooks, quadrant dashboard, loan ledger, runway and payments alerts</td></tr>
-                            <tr><td>May</td><td>OIDC sign-in, closed-card history</td></tr>
-                            <tr><td>Apr</td><td>Production brokerage connection, holdings view variants, token reliability fix, Airflow recovery, external liveness monitoring</td></tr>
-                            <tr><td>Mar</td><td>Brokerage integrations (Schwab, SnapTrade), reimbursement tracking, page redesigns, mobile expansion</td></tr>
-                            <tr><td>Jan</td><td>Historical bank balances, PWA support, server migration, analytics mat views</td></tr>
-                            <tr><td rowspan="8">2025</td><td>Dec</td><td>Docker containers, API key auth, mobile app, token encryption, 100x performance gains</td></tr>
-                            <tr><td>Nov</td><td>Materialized views (400ms to &lt;1ms), DAG refresh task</td></tr>
-                            <tr><td>Oct</td><td>Top N transactions, balance change tracking</td></tr>
-                            <tr><td>Sep</td><td>Chart scaling, net worth refinements</td></tr>
-                            <tr><td>Aug</td><td>Drag-to-select charts, payment filtering overhaul</td></tr>
-                            <tr><td>Jul</td><td>Transfer detection, realized gains, stock sales FIFO</td></tr>
-                            <tr><td>Jun</td><td>React 18 frontend, Vite, TanStack Query, Airflow DAGs</td></tr>
-                            <tr><td>Jan</td><td>D3 treemap, subscriptions, transaction CRUD, Docker</td></tr>
-                            <tr><td rowspan="3">2024</td><td>Dec</td><td>Cash flow views, API telemetry, deduplication</td></tr>
-                            <tr><td>Nov</td><td>Core infrastructure, cursor pagination, expense charts</td></tr>
-                            <tr><td>Jul</td><td>Project start, Flask + Plaid integration</td></tr>
-                        </tbody>
-                    </table>
-
-                    <h3>Version Reference</h3>
-                    <table class="summary-table">
-                        <thead>
-                            <tr><th>Version</th><th>Date</th><th>Milestone</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><span class="version-badge">v0.1.0</span></td><td>2024-07-09</td><td>Project start - Flask + Plaid foundation</td></tr>
-                            <tr><td><span class="version-badge">v0.2.0</span></td><td>2024-11-23</td><td>Core infrastructure - expense charts, cursor pagination</td></tr>
-                            <tr><td><span class="version-badge">v0.3.0</span></td><td>2024-12-13</td><td>Cash flow analysis, API telemetry</td></tr>
-                            <tr><td><span class="version-badge">v0.4.0</span></td><td>2025-01-22</td><td>Treemap visualization, subscriptions</td></tr>
-                            <tr><td><span class="version-badge">v1.0.0</span></td><td>2025-06-19</td><td>React 18 frontend, Vite, Airflow DAGs</td></tr>
-                            <tr><td><span class="version-badge">v2.0.0</span></td><td>2025-07-26</td><td>Transfer detection, realized gains tracking</td></tr>
-                            <tr><td><span class="version-badge">v2.1.0</span></td><td>2025-08-30</td><td>Google-style chart interactions, drag-to-select</td></tr>
-                            <tr><td><span class="version-badge">v2.2.0</span></td><td>2025-11-30</td><td>Materialized views, query optimization</td></tr>
-                            <tr><td><span class="version-badge">v2.3.0</span></td><td>2025-12-17</td><td>Flexible date filtering, data lineage</td></tr>
-                            <tr><td><span class="version-badge">v2.4.0</span></td><td>2025-12-23</td><td>API performance optimization, stock splits, lazy loading</td></tr>
-                            <tr><td><span class="version-badge">v2.5.0</span></td><td>2025-12-26</td><td>Location tracking, raw data capture, monthly cash flow analytics</td></tr>
-                            <tr><td><span class="version-badge">v3.0.0</span></td><td>2025-12-30</td><td>Mobile app with 5-tab navigation, token encryption, mobile-optimized APIs</td></tr>
-                            <tr><td><span class="version-badge">v3.1.0</span></td><td>2025-12-31</td><td>Docker containerization, API key authentication, network isolation</td></tr>
-                            <tr><td><span class="version-badge">v3.2.0</span></td><td>2026-01-22</td><td>Historical bank balances, PWA support, analytics materialized views, server migration</td></tr>
-                            <tr><td><span class="version-badge">v3.3.0</span></td><td>2026-03-06</td><td>Brokerage integrations (Schwab, SnapTrade), reimbursement tracking, page redesigns, mobile expansion</td></tr>
-                            <tr><td><span class="version-badge">v3.4.0</span></td><td>2026-04-14</td><td>Production brokerage connection, holdings view variants, reliability hardening, external liveness monitoring</td></tr>
-                            <tr><td><span class="version-badge">v3.5.0</span></td><td>2026-05-05</td><td>OIDC sign-in</td></tr>
-                            <tr><td><span class="version-badge">v3.6.0</span></td><td>2026-06-19</td><td>Real-time webhooks, quadrant dashboard, proactive alerts</td></tr>
-                            <tr><td><span class="version-badge">v3.7.0</span></td><td>2026-07-03</td><td>Performance pass, Ratios page, annual subscriptions</td></tr>
-                            <tr><td><span class="version-badge">v3.8.0</span></td><td>2026-08-14</td><td>Boot watchdog, feed gap reconstruction</td></tr>
-                            <tr><td><span class="version-badge">v3.9.0</span></td><td>2026-09-02</td><td>Payments redesign, Connect Institution</td></tr>
-                            <tr><td><span class="version-badge">v4.0.0</span></td><td>2026-10-13</td><td>Raw archive, staging rebuild, provider removals</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <div class="back-to-top" id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
-    </div>
-    <script>
-        window.addEventListener('scroll', () => {
-            document.getElementById('back-to-top').classList.toggle('visible', window.scrollY > 300);
-        });
-    </script>
-</body>
-</html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Changelog · Financial Data Fetcher</title>
+<link rel="icon" href="/docs/assets/mark.svg"><link rel="stylesheet" href="/docs/assets/design.css"><link rel="stylesheet" href="/docs/assets/site.css">
+<style>
+.changelog{max-width:980px}.changelog .storytitle{margin:24px 0}.changelog .badge{margin-top:50px}details.change{overflow-wrap:anywhere;border-top:1px solid #354653;padding-block:8px}details.change summary{padding:18px 0;display:grid;grid-template-columns:180px 1fr auto;font-size:21px}details.change small{color:#afbec8;line-height:1.45;font-size:16px}
+details.change[open] summary span{color:var(--gold)}.month-content{font-size:16px;color:#bdcbd3;line-height:1.65;padding-bottom:28px}.month-content strong{color:#f3f1eb}.month-content h3,.month-content h4,h3{margin:24px 0 12px}.month-content li{margin-block:8px}ul{padding-left:20px}.versiontable{width:100%;overflow:auto}.versiontable h2{display:none}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #33434e;padding:12px;color:#d2dce1;vertical-align:top}td:first-child{color:var(--gold);min-width:110px}.file-name,code{font:14px Menlo,monospace;color:#9dd7bf}.month-summary{margin:8px 0 16px}#query{font:inherit;padding:14px 17px;margin-bottom:28px;width:min(100%,480px);color:#edf4f7;background:#16242f;border:1px solid #3f505c;border-radius:9px}#query::placeholder{color:#acbdc9}
+@media(max-width:640px){details.change summary{grid-template-columns:1fr auto;gap:6px}details.change summary small{grid-row:2}details.change summary:after{grid-column:2;grid-row:1/3;align-self:center}.brand span{display:none}.brand{font-size:17px}.month-content li{margin:14px 0}td{min-width:95px}td:last-child{min-width:220px}}
+</style><body class="dark"><main class="case wrap changelog"><header class="top between"><a class="brand" href="/docs/financial-data-fetcher.html">Financial Data Fetcher</a><a class="button primary" href="/docs/financial-data-fetcher.html">← Project</a></header><div class="badge mono gold">July 2024 – October 2026</div><h1 class="storytitle">Changelog</h1>
+<input type="search" id="query" placeholder="Search the changelog" aria-label="Search the changelog"><p hidden id="empty" role="status">No updates match your search.</p>
+<details class="change" open id="october-2026"><summary><span>October 2026</span><small>Data correctness & holdings detail</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Raw response archive, provider removals, a rebuilt staging layer, per-lot holdings and a learning categorizer</strong>
+<ul>
+<li><strong>Raw response archive:</strong> Every transaction page the provider returns is stored as-is, deduplicated by content hash, with a per-record version history and a drift check against the live tables</li>
+<li><strong>Provider removals honored:</strong> Transactions the provider withdraws (usually card holds replaced by the final charge) are flagged out of reporting, never deleted, and can be restored from the Excluded list</li>
+<li><strong>Staging layer rebuild:</strong> The reporting staging view moved from name-and-amount duplicate guessing to explicit flags: real repeat purchases are no longer hidden, results are deterministic, and refreshes take milliseconds. The old pipeline runs alongside for a month with twice-daily automated comparison</li>
+<li><strong>Downstream refresh chain:</strong> Every summary view built on the staging layer is refreshed with it, so dashboards never lag the transactions</li>
+<li><strong>Pending charges:</strong> A pending charge counts until its posted charge arrives, and stops counting after a week if it never posts</li>
+<li><strong>Auto-categorizer:</strong> Transactions no rule matches get a locally learned guess; confident guesses apply automatically, the rest wait as one-tap suggestions, and accepting one writes a rule</li>
+<li><strong>CSV card import:</strong> Card exports with no API ingest through the same idempotent CSV path as the live sync</li>
+<li><strong>Per-holding and per-lot view:</strong> Selecting a stock (or all stocks) opens a sortable per-holding and per-lot panel, including an “if never sold” what-if using split and dividend history</li>
+<li><strong>Dashboard comparisons:</strong> Annual subscriptions tab, custom date ranges, and month-over-month and year-over-year views on the dashboard</li>
+<li><strong>Sign-in only:</strong> The legacy API-key path was removed; every request now needs an OIDC bearer token</li>
+<li><strong>Brokerage fixes:</strong> Activities with an unusual symbol format are no longer saved blank; the brokerage chart no longer starts at zero when an old feed has gone quiet</li>
+<li><strong>App loading fix:</strong> A hidden background tab no longer triggers repeated reloads</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">plaid_raw schema</span> — Bronze layer: deduplicated pages plus per-transaction versions and drift views</li>
+<li><span class="file-name">removed_transactions.py</span> — Applies the provider’s removed list as exclusion flags</li>
+<li><span class="file-name">stg_transactions</span> — Flag-based materialized view with a frozen per-row decision table for legacy history</li>
+<li><span class="file-name">legacy_compare.py</span> — Twice-daily comparison of old and new pipelines (rows, summary views, API responses) with alerts</li>
+<li><span class="file-name">telemetry.py</span> — Background refresh now cascades to every dependent summary view</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="september-2026"><summary><span>September 2026</span><small>Payments redesign & linking</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Payments redesign, linking new banks from the app, card-benefit monitoring and cash reconciliation</strong>
+<ul>
+<li><strong>Payments redesign:</strong> A visual pass on the payments page: shared fonts, a fixed treemap, and a quieter palette</li>
+<li><strong>Connect Institution:</strong> New banks can be linked from the Institutions page, separate from re-authenticating existing ones</li>
+<li><strong>Card benefits check:</strong> A weekly job fingerprints card issuers’ benefit pages and flags changes for review in Card Rewards</li>
+<li><strong>Another brokerage in the scheduled sync:</strong> A second brokerage joined the banking pipeline’s parallel institution tasks</li>
+<li><strong>Brokerage cash reconciliation:</strong> A reconciliation view compares broker activity against the cash feed, so a trade that has not settled no longer shows as a phantom gain or loss in net worth</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="august-2026"><summary><span>August 2026</span><small>Resilience</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Faster recovery from wake-ups and feed gaps</strong>
+<ul>
+<li><strong>App boot watchdog:</strong> The installed app no longer hangs on “Loading” after the device wakes</li>
+<li><strong>Feed gap reconstruction:</strong> When a broker connection lapses, the missing days are backfilled and re-priced instead of being smeared across the gap</li>
+<li><strong>Expenses drill-down:</strong> Expense groups drill down into their categories</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="july-2026"><summary><span>July 2026</span><small>Speed, ratios & subscriptions</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>An app-wide performance pass, a Ratios page, yearly subscriptions and expenses search</strong>
+<ul>
+<li><strong>Performance pass:</strong> Category edits apply instantly (background view refresh), the charting library loads only on pages that use it, balance reads are cached by data version, and the frontend is served as a production build</li>
+<li><strong>Annual subscriptions:</strong> Yearly charges are tracked and shown in their anniversary month</li>
+<li><strong>Ratios page:</strong> Spending mix and savings rate over time</li>
+<li><strong>Investment re-pricing:</strong> Portfolio equity is re-priced from market closes when written, because broker-reported prices can lag a day</li>
+<li><strong>Expenses search:</strong> One search box filters every chart and table on the Expenses page</li>
+<li><strong>Refresh stall fix:</strong> Summary views refresh concurrently, so reads are never blocked by a refresh</li>
+<li><strong>Documentation redesign:</strong> The project page was rebuilt with an interactive architecture diagram</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="june-2026"><summary><span>June 2026</span><small>Real-time sync & alerts</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Signed webhooks, a quadrant dashboard, and proactive alerts</strong>
+<ul>
+<li><strong>Real-time webhooks:</strong> Signed provider webhooks arrive through a path-scoped tunnel, are verified (ES256 signature and source allowlist), and sync just the affected institution; the scheduled pipeline stays as a backstop</li>
+<li><strong>Quadrant dashboard:</strong> The home page became a single-screen 2×2 layout: Overview, Spending, Investing, and Debts &amp; Bills</li>
+<li><strong>Loan ledger without a scraper:</strong> Student-loan payments and balances are derived daily from the bank-side transfers, with an amortization projection</li>
+<li><strong>Low-balance runway alert:</strong> Forecasts the account that pays the autopays and warns once before a payment would overdraw it</li>
+<li><strong>Payments-due digest:</strong> A morning message lists card payments and subscriptions due soon, and stays silent when nothing is due</li>
+<li><strong>Email summaries retired:</strong> Pipeline summaries go to chat only</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="may-2026"><summary><span>May 2026</span><small>Sign-in & history bridging</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Self-hosted sign-in and a continuous history for a closed card</strong>
+<ul>
+<li><strong>OIDC sign-in:</strong> The dashboard and API moved behind a self-hosted identity provider; clients send bearer tokens</li>
+<li><strong>Closed-card history:</strong> Balance history for a card that is no longer connected was rebuilt from statements so net worth stays continuous</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="april-2026"><summary><span>April 2026</span><small>Production hardening & brokerage detail</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Production Fidelity integration, holdings redesign, reliability improvements &amp; documentation restyle</strong>
+<ul>
+<li><strong>Fidelity production integration:</strong> Upgraded SnapTrade from test to production credentials, connected Fidelity, and added daily sync of accounts, balances, holdings, and activities</li>
+<li><strong>401(k) cost basis derivation:</strong> Reconstructs cost basis from contribution history for retirement accounts where brokers do not expose it directly, so P&amp;L and total return display correctly</li>
+<li><strong>Holdings view variants:</strong> Two new view modes — an editorial Ledger view and a trading-desk Terminal view — alongside the original Classic table, with per-user preference persisted across sessions</li>
+<li><strong>Group-by modes:</strong> Holdings can now be grouped by brokerage, account, symbol, or flattened, with same-ticker positions across brokerages consolidated into a single aggregated row</li>
+<li><strong>Schwab token reliability fix:</strong> Corrected a refresh-token handling bug that silently shifted the database’s recorded expiry and caused intermittent integration failures around the 7-day mark</li>
+<li><strong>Brokerage expiry alerting:</strong> Proactive notifications before brokerage OAuth tokens expire, so re-authentication happens before syncing breaks</li>
+<li><strong>External liveness monitoring:</strong> Independent operational check that surfaces silent pipeline failures — stale snapshots, scheduler outages, database crash loops — even when the orchestrator itself is down</li>
+<li><strong>Net worth snapshot resilience:</strong> The daily snapshot now runs and records the latest-available data even when upstream brokerage syncs fail, preferring stale-but-present history over gaps</li>
+<li><strong>Per-symbol chart continuity:</strong> Stock history charts now merge activity from multiple sources and preserve transfer direction, so positions that moved between brokerages show one continuous line instead of dropping or doubling</li>
+<li><strong>Activity deduplication:</strong> Removed duplicate transaction records created during an earlier CSV import, fixing apparent position doubling in per-symbol charts</li>
+<li><strong>Residual holding reconstruction:</strong> Post-transfer residual fractional shares now show accurate historical values using current quantities and historical prices</li>
+<li><strong>Notification overhaul:</strong> Daily Telegram and Discord updates switched to the authoritative net worth source, added a per-stock gain/loss summary, and combined bank and investment breakdowns</li>
+<li><strong>Public landing page:</strong> Static marketing page on a custom domain to satisfy brokerage-partner review without exposing personal financial data</li>
+<li><strong>Documentation restyle:</strong> Changelog moved off the generic purple template to a warm editorial palette with distinctive typography</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">SnapTrade Production Service</span> — Reusable module for production-client sync covering accounts, equity, holdings, activities, and cost-basis backfill</li>
+<li><span class="file-name">Stock Price Tracker DAG</span> — Added Fidelity prod sync task, token-expiry alert task, and fixed the net-worth snapshot trigger rule so it runs even when upstream syncs fail</li>
+<li><span class="file-name">Financial Data DAG</span> — Discord notifications expanded with net worth change and per-stock gain/loss table</li>
+<li><span class="file-name">Schwab Service</span> — Refresh-token flow preserves initial-grant expiry instead of sliding it forward on every access-token rotation</li>
+<li><span class="file-name">SnapTrade Routes</span> — Stock history endpoint merges multiple sources and respects transfer direction for accurate per-symbol charts</li>
+<li><span class="file-name">HoldingsLedgerView / HoldingsTerminalView</span> — New React components with a shared grouping helper and collapsible institution sections</li>
+<li><span class="file-name">SnapTradePage.jsx</span> — Holdings tab gained view-mode and group-by switchers with preference persistence</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="march-2026"><summary><span>March 2026</span><small>Brokerages & mobile expansion</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Brokerage Integrations, Reimbursement Tracking, Page Redesigns &amp; Mobile Expansion</strong>
+<ul>
+<li><strong>Schwab brokerage integration:</strong> OAuth-based connection to Charles Schwab with automated token management and portfolio syncing</li>
+<li><strong>SnapTrade brokerage integration:</strong> SDK-based brokerage connection supporting account discovery and position syncing across multiple institutions</li>
+<li><strong>Plaid investment syncing:</strong> Extended Plaid integration to sync investment holdings, transactions, and securities data</li>
+<li><strong>Unified mapping rules:</strong> Centralized transaction categorization system with configurable mapping rules across all data sources</li>
+<li><strong>Brokerage page:</strong> New dual-source portfolio view with institution and account toggles, interactive portfolio charts, and combined holdings display</li>
+<li><strong>Reimbursement tracking system:</strong> New expense-to-payment linking workflow for tracking reimbursable expenses with status tracking and resolution</li>
+<li><strong>Reimbursements page:</strong> Dedicated page with bar charts, year/month filtering, and search for managing reimbursement records</li>
+<li><strong>Mobile reimbursement support:</strong> Split reimbursement modal integrated into mobile Activity tab for on-the-go expense splitting</li>
+<li><strong>Income page redesign:</strong> Rebuilt with Plotly charts, category color-coding, and sortable data tables</li>
+<li><strong>Payment history redesign:</strong> Rebuilt with Plotly charts, account color-coding, and credit card filtering</li>
+<li><strong>Subscriptions page redesign:</strong> Rebuilt with icon support, name normalization, and Plotly visualizations</li>
+<li><strong>Mobile Brokerage tab:</strong> New mobile tab with line charts for portfolio tracking</li>
+<li><strong>Mobile Income tab:</strong> Stacked bar charts with category breakdowns for income analysis</li>
+<li><strong>Mobile Payments tab:</strong> Credit card account mapping with payment tracking</li>
+<li><strong>Mobile Subscriptions tab:</strong> Subscription overview with color-coded categories</li>
+<li><strong>Analytics expansion:</strong> Major expansion of analytics routes with new aggregation endpoints and reporting capabilities</li>
+<li><strong>Transaction handling improvements:</strong> Enhanced transaction processing with better edge case handling and data validation</li>
+<li><strong>Investment route enhancements:</strong> Expanded investment data endpoints with additional filtering and reporting options</li>
+<li><strong>Docker security hardening:</strong> Container ports bound to Tailscale IP only, database ports no longer externally exposed</li>
+<li><strong>Airflow improvements:</strong> Database migration timeout handling and parsing process limits for stability</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">Schwab Integration</span> - OAuth token management with automatic refresh and portfolio data syncing</li>
+<li><span class="file-name">SnapTrade Integration</span> - SDK-based account and position syncing with multi-institution support</li>
+<li><span class="file-name">BrokeragePage.jsx</span> - Dual-source portfolio view with institution/account toggles and charts</li>
+<li><span class="file-name">ReimbursementsPage.jsx</span> - New page with bar charts, filtering by year/month, and search functionality</li>
+<li><span class="file-name">SplitReimbursementModal.jsx</span> - Mobile modal for splitting expenses and linking reimbursement payments</li>
+<li><span class="file-name">IncomePageV2.jsx</span> - Redesigned with Plotly charts, category colors, and sortable tables</li>
+<li><span class="file-name">PaymentHistoryPageV2.jsx</span> - Redesigned with Plotly charts and credit card filtering</li>
+<li><span class="file-name">SubscriptionsPageV2.jsx</span> - Redesigned with icon support and Plotly visualizations</li>
+<li><span class="file-name">PortfolioChart.jsx</span> - Major expansion with enhanced multi-source charting</li>
+<li><span class="file-name">InstitutionToggle / AccountToggle</span> - Shared filter components for brokerage data views</li>
+<li><span class="file-name">Mobile Tabs</span> - Four new mobile tabs (Brokerage, Income, Payments, Subscriptions)</li>
+<li><span class="file-name">Analytics Routes</span> - Major expansion with new aggregation and reporting endpoints</li>
+<li><span class="file-name">Investment Routes</span> - Enhanced endpoints with expanded filtering and mapping statistics</li>
+<li><span class="file-name">Transaction Routes</span> - Improved handling with edge case fixes and validation enhancements</li>
+<li><span class="file-name">Docker Compose</span> - Security hardening with Tailscale IP binding and port restrictions</li>
+<li><span class="file-name">Financial Data DAG</span> - NaN balance auto-detection and auto-fix pipeline</li>
+<li><span class="file-name">Stock Price Tracker DAG</span> - Major expansion with improved tracking capabilities</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="january-2026"><summary><span>January 2026</span><small>Balances, PWA & server move</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Historical Bank Balances, PWA Support, Mobile Enhancements &amp; Server Migration</strong>
+<ul>
+<li><strong>Historical bank balance system:</strong> New routes for bridged account history combining historical statement data with real-time API data. Materialized views for monthly and daily balance tracking with gap bridging</li>
+<li><strong>Bank statement import:</strong> Infrastructure for importing historical bank statement PDFs with transaction extraction and account mapping</li>
+<li><strong>PWA support:</strong> Added service worker and manifest.json for installable progressive web app with offline capability</li>
+<li><strong>Mobile Invest tab enhancements:</strong> Improved portfolio display with better stock price tracking integration</li>
+<li><strong>Mobile Activity tab:</strong> Enhanced transaction list with category editing modal, bulk selection, and autocomplete suggestions</li>
+<li><strong>All Balances page overhaul:</strong> Major expansion with historical balance charts, account comparison views, and balance change analysis</li>
+<li><strong>Analytics materialized views:</strong> New account history views with daily, monthly, and range-based balance tracking for fast balance queries</li>
+<li><strong>Expense analytics:</strong> Added expense analytics views for daily and monthly aggregations views</li>
+<li><strong>Stock price DAG improvements:</strong> Enhanced stock price tracker with better split detection and price history backfill</li>
+<li><strong>Server migration:</strong> Codebase migrated from Mac to Ubuntu server with Docker deployment. Schema definitions synchronized between environments</li>
+<li><strong>Schema documentation:</strong> Complete schema inventory update documenting all 31 tables, 20 views, 7 materialized views</li>
+<li><strong>Discord Finance Bot:</strong> Natural language financial query bot using Claude CLI for SQL generation with chart support <em class="note">(experiment; no longer running)</em></li>
+<li><strong>Telegram LLM Bot:</strong> Hybrid query bot using Claude CLI for SQL generation with Ollama fallback for local processing <em class="note">(experiment; no longer running)</em></li>
+<li><strong>Docker Error Monitor:</strong> Automated container log monitoring with Telegram alerts, interactive approve/ignore buttons, and Claude-based automatic code fixing <em class="note">(experiment; no longer running)</em></li>
+<li><strong>Discord Integration Research:</strong> Evaluation of Discord vs Telegram for notifications including webhook setup and interactive button implementation</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">Balance History API</span> - New endpoints for historical balance data with monthly and daily views</li>
+<li><span class="file-name">Analytics Views</span> - New materialized views for account history and expense analytics</li>
+<li><span class="file-name">AllBalancesPage.jsx</span> - Major expansion (+450 lines) with historical charts and balance comparison</li>
+<li><span class="file-name">BankBalanceChangeView.jsx</span> - Enhanced balance change tracking with bridged data support</li>
+<li><span class="file-name">MobileInvestTab.jsx</span> - Portfolio view improvements with real-time price integration</li>
+<li><span class="file-name">MobileActivityTab.jsx</span> - Transaction editing with category autocomplete and bulk actions</li>
+<li><span class="file-name">Account History</span> - Bridged data layer combining historical and real-time sources</li>
+<li><span class="file-name">stock_price_tracker_dag.py</span> - Enhanced DAG with split detection improvements</li>
+<li><span class="file-name">manifest.json + sw.js</span> - PWA configuration for installable app</li>
+<li><span class="file-name">discord_finance_bot.py</span> - Discord bot with Claude CLI integration for natural language SQL queries and chart generation</li>
+<li><span class="file-name">llm_telegram_bot.py</span> - Telegram bot with hybrid Claude/Ollama SQL generation and financial query support</li>
+<li><span class="file-name">docker-monitor/</span> - Container monitoring suite with error detection, Telegram notifications, and Claude-based auto-fixing</li>
+<li><span class="file-name">telegram_notifier.py</span> - Interactive notification service with approve/ignore buttons and conversation support</li>
+<li><span class="file-name">claude_fixer.py</span> - Claude CLI integration for automated error diagnosis and code fix proposals</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="december-2025"><summary><span>December 2025</span><small>Containers, auth & mobile</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Docker Containerization, API Authentication, Mobile App &amp; Security Hardening</strong>
+<ul>
+<li><strong>Docker containerization:</strong> Dockerfiles for Flask backend and React frontend with docker-compose orchestration. Port binding restricted to localhost and Tailscale IP for network isolation</li>
+<li><strong>API key authentication:</strong> All routes now require X-API-Key header validation. Centralized before_request middleware protects every endpoint except explicit whitelist (public pages, health checks, webhooks). Constant-time HMAC comparison prevents timing attacks <em class="note">(replaced by OIDC sign-in in 2026; the API-key path was removed in October 2026)</em></li>
+<li><strong>Frontend API client:</strong> Created authenticated Axios instance with automatic API key injection. Updated 20+ frontend files to use authenticated client</li>
+<li><strong>Health check endpoint:</strong> Added /api/health for container monitoring and orchestration readiness checks</li>
+<li><strong>Makefile automation:</strong> New commands for Docker operations (make plaid, make build-plaid, make logs-plaid, make restart-plaid)</li>
+<li><strong>Chart precision fix:</strong> Fixed floating-point precision issues in portfolio and net worth chart labels</li>
+<li><strong>Mobile-first responsive app:</strong> Built complete mobile experience with Apple Stocks-inspired dark theme. Five bottom navigation tabs (Home, Activity, Cash Flow, Invest, Accounts) with gesture support including pull-to-refresh, swipe-to-categorize, and long-press context menus</li>
+<li><strong>Mobile Home dashboard:</strong> Three stat cards showing Net Worth, Cash Available, and Credit Used with daily change indicators and trend arrows</li>
+<li><strong>Mobile Activity tab:</strong> Transactions and subscriptions view with inline expand, swipe actions for categorization, and long-press options for quick actions</li>
+<li><strong>Mobile Cash Flow:</strong> Trend line chart with pill time selectors (1W, 1M, 3M, 1Y, YTD) showing income, expenses, and net cash flow</li>
+<li><strong>Mobile Invest tab:</strong> Simplified portfolio view with total value, day change, and holdings list</li>
+<li><strong>Mobile Accounts tab:</strong> Expandable accordion groups by account type (Checking, Savings, Credit Cards, Investments) with totals</li>
+<li><strong>Mobile-optimized API endpoints:</strong> New endpoints using pre-aggregated data for instant mobile page loads</li>
+<li><strong>Token encryption:</strong> AES-256-GCM encryption for external integration tokens stored in macOS Keychain with migration script for existing data <em class="note">(since the 2026 move to a Linux server the key comes from the environment rather than Keychain)</em></li>
+<li><strong>Transaction location tracking:</strong> Geocoding via OpenStreetMap with intelligent address cleaning. Interactive Leaflet map visualization shows where spending occurs</li>
+<li><strong>Raw API data capture:</strong> Serialization system stores complete API payloads for debugging and analysis</li>
+<li><strong>Monthly cash flow impact:</strong> Analytics tracking income, expenses, and investment gains per month with running totals</li>
+<li><strong>API performance optimization:</strong> Materialized views for database statistics (100x speedup, ~720ms to ~7ms)</li>
+<li><strong>Stock split detection:</strong> Automated pipeline checks for splits and adjusts holdings quantities/prices</li>
+<li><strong>Transfer smoothing system:</strong> Backdated incoming and forward-dated outgoing transfers prevent chart jumps</li>
+<li><strong>Data lineage visualization:</strong> Interactive diagram showing database table relationships and data flow</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">API Authentication Middleware</span> - Flask before_request hook protecting all routes with whitelist exceptions</li>
+<li><span class="file-name">Frontend API Client</span> - Axios instance with X-API-Key interceptor for authenticated requests</li>
+<li><span class="file-name">Docker Configuration</span> - Dockerfiles and docker-compose with port binding security and volume mounts</li>
+<li><span class="file-name">Mobile Components</span> - Complete mobile UI with 5 tabs, gesture hooks, and responsive design</li>
+<li><span class="file-name">Mobile API Routes</span> - Optimized endpoints serving pre-aggregated data for fast mobile loads</li>
+<li><span class="file-name">Encryption Utility</span> - AES-256-GCM encryption with Keychain integration for secure token storage</li>
+<li><span class="file-name">Mobile Detection Hook</span> - Viewport-based detection (768px breakpoint) for automatic mobile/desktop switching</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="november-2025"><summary><span>November 2025</span><small>Materialized views</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Materialized Views &amp; Query Performance Optimization</strong>
+<ul>
+<li><strong>View conversion:</strong> Converted key transaction and cash flow views from regular views to <strong>MATERIALIZED VIEWS</strong> - query time reduced from 400-500ms to &lt;1ms</li>
+<li><strong>Airflow refresh task:</strong> Added materialized view refresh function to sync pipeline that runs after transaction sync, refreshing views in dependency order</li>
+<li><strong>Indexes added:</strong> Created indexes on cash flow summary views for faster lookups</li>
+<li><strong>DAG task ordering:</strong> New refresh task inserted after institution sync, before snapshot creation</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">Sync Pipeline DAG</span> - Added materialized view refresh with try/catch per view, timing logs, and ordered refresh list</li>
+<li><span class="file-name">Cash Flow Views</span> - Changed to materialized views with CASCADE drops</li>
+<li><span class="file-name">Transaction Views</span> - Converted to materialized view with complex deduplication CTE preserved</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="october-2025"><summary><span>October 2025</span><small>Top transactions & balance changes</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Top N Transactions &amp; Balance Change Tracking</strong>
+<ul>
+<li><strong>Top N analytics:</strong> Added endpoint to fetch largest transactions by amount with configurable limit</li>
+<li><strong>Balance change visualization:</strong> Enhanced balance change component to show daily balance fluctuations with delta calculations</li>
+<li><strong>GitHub Pages docs:</strong> Created documentation viewer for rendering README on documentation site</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">Analytics Routes</span> - New top transactions endpoint with ORDER BY amount DESC LIMIT N</li>
+<li><span class="file-name">ExpensesPage.jsx</span> - UI section for displaying top transactions with formatted amounts</li>
+<li><span class="file-name">BankBalanceChangeView.jsx</span> - Balance delta calculation and color-coded display</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="september-2025"><summary><span>September 2025</span><small>Chart scaling</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Chart Scaling &amp; Net Worth Improvements</strong>
+<ul>
+<li><strong>Graph scaling:</strong> Improved Y-axis scaling in ExpensesPage charts to handle varied data ranges without clipping</li>
+<li><strong>Net worth components:</strong> Refined chart and summary balance change calculations</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">ExpensesPage.jsx</span> - Chart.js scale configuration with dynamic min/max based on data range</li>
+<li><span class="file-name">NetWorthChart.jsx</span> - Balance change percentage calculation fixes</li>
+<li><span class="file-name">BankBalanceChangeView.module.css</span> - Styling refinements for balance cards</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="august-2025"><summary><span>August 2025</span><small>Chart interactions</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Google-Style Chart Interactions &amp; Payment Filtering</strong>
+<ul>
+<li><strong>Drag-to-select:</strong> Added Google Finance-style drag selection to PortfolioChart - users can drag across chart to see gain/loss between any two dates with highlighted selection area</li>
+<li><strong>Last-point labels:</strong> Created Chart.js plugin showing current values at line endpoints with styled callout boxes</li>
+<li><strong>Price history filtering:</strong> Added time range filter (1W/1M/3M/6M/1Y/All) to price history view with proper cutoff date calculations</li>
+<li><strong>PaymentHistoryPage overhaul:</strong> Major filtering system with multi-select, date range, and card type filters</li>
+<li><strong>DAG schedule change:</strong> Moved stock price updates to intraday schedule for more current data</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">PortfolioChart.jsx</span> - Selection plugin with drag state tracking, gain/loss calculation display</li>
+<li><span class="file-name">NetWorthChart.jsx</span> - Crosshair plugin showing vertical line and value on hover</li>
+<li><span class="file-name">PaymentHistoryPage.jsx</span> - Filter state management, multi-select dropdowns, card type categorization</li>
+<li><span class="file-name">Database Schema</span> - Added exclusions to cash flow summary for internal transfers</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="july-2025"><summary><span>July 2025</span><small>Transfers & realized gains</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Transfer Detection System, Realized Gains Tracking, Stock Sales</strong>
+<ul>
+<li><strong>Transfer pattern system:</strong> Built complete pattern matching system for bank-to-investment transfers with built-in patterns (major brokerages) and custom pattern support. Patterns can be overridden or disabled</li>
+<li><strong>Realized gains component:</strong> Created RealizedGains component with tabs for summary/detailed/by-symbol views, filters for symbol/year, and formatted gain/loss display with percentages</li>
+<li><strong>Stock sales with FIFO:</strong> Enhanced investment routes with realized gains endpoint pulling from sales data with holding period calculations</li>
+<li><strong>Portfolio group filtering:</strong> Added group_name filter to portfolio history with cash-only group detection for accounts without stocks</li>
+<li><strong>Chart filter UI:</strong> Added security filter dropdown and group filter to PortfolioChart with multi-select checkboxes</li>
+<li><strong>Sell form enhancement:</strong> Sell form now shows individual lots with purchase dates for FIFO selection</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">Investment Transfer Routes</span> - Transfer pattern management with built-in/custom merge, update, and delete functionality</li>
+<li><span class="file-name">Investment Routes</span> - New endpoints for realized gains, portfolio groups, stock categories; enhanced portfolio history with group filtering</li>
+<li><span class="file-name">RealizedGains.jsx</span> - Three-tab interface, TanStack Query integration, currency/percent formatting helpers</li>
+<li><span class="file-name">PortfolioChart.jsx</span> - Security filter state, group filter state, multi-select dropdown components</li>
+<li><span class="file-name">Price Update Pipeline</span> - Simplified to always fetch stock prices, removed conditional logic</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="june-2025"><summary><span>June 2025</span><small>React frontend & Airflow</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Complete React 18 Frontend &amp; Airflow Integration</strong>
+<ul>
+<li><strong>Frontend architecture:</strong> Migrated from server-rendered Flask templates to React 18 SPA with Vite build, TanStack Query for data fetching, CSS Modules for styling</li>
+<li><strong>18 pages created:</strong> Home, Investments, Net Worth, Transactions, Expenses, Subscriptions, Balances, Payment History, Analysis, Institutions, Schema, SQL Editor, Payment Mappings, and more</li>
+<li><strong>Investment components:</strong> PortfolioChart (line chart with time range), StockHoldings (lot-level table), AssetAllocation (pie chart), TopPerformers (best/worst), AddStockForm, SellStockForm, TransactionImporter (CSV)</li>
+<li><strong>Net worth components:</strong> NetWorthChart, NetWorthSummary, MonthlyCashFlowChart, AssetAllocation, LiabilityBreakdown</li>
+<li><strong>Airflow DAGs:</strong> Sync pipeline, stock price updates, daily price backfill, net worth snapshots</li>
+<li><strong>Chart annotations:</strong> Added chartjs-plugin-annotation for vertical line markers on charts</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li><span class="file-name">frontend/</span> - Complete React app with react-router-dom, QueryClientProvider wrapper</li>
+<li><span class="file-name">SidebarContext.jsx</span> - Global sidebar collapsed state with localStorage persistence</li>
+<li><span class="file-name">vite.config.js</span> - HTTPS dev server, API proxy, path aliases</li>
+<li><span class="file-name">airflow/dags/</span> - 4 DAG files with PythonOperator tasks, XCom data passing, trigger rules</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="january-2025"><summary><span>January 2025</span><small>Treemap & subscriptions</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Treemap Visualization, Subscriptions, Transaction CRUD</strong>
+<ul>
+<li><strong>Expense treemap:</strong> Added D3.js treemap visualization for expense breakdown by category with hover tooltips and drill-down</li>
+<li><strong>Subscription tracking:</strong> Built recurring payment detection and subscription management UI</li>
+<li><strong>Transaction modification:</strong> Added endpoints for editing transaction category, name, and amount with audit trail</li>
+<li><strong>Transaction deletion:</strong> Implemented soft delete with cascade handling for related records</li>
+<li><strong>Expenses average:</strong> Added rolling average calculations for trend comparison</li>
+<li><strong>Institution re-login:</strong> Built flow for refreshing expired Plaid credentials with item error handling</li>
+<li><strong>Docker setup:</strong> Created Dockerfile and docker-compose.yml for containerized deployment</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li>Treemap component with D3.js hierarchy layout and color scaling</li>
+<li>Subscription detection with pattern matching on transaction names</li>
+<li>Transaction CRUD endpoints with validation and rollback on error</li>
+<li>Plaid item error handling with re-authentication flow</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="december-2024"><summary><span>December 2024</span><small>Cash flow & telemetry</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Cash Flow Analysis, Account History, API Telemetry</strong>
+<ul>
+<li><strong>Cash flow views:</strong> Created income and expense summary SQL views with transfer filtering to exclude internal movements</li>
+<li><strong>Account history:</strong> Added daily balance snapshot tracking with pull date tracking</li>
+<li><strong>Credit tracking:</strong> Implemented credit card balance and credit limit display from Plaid liabilities data</li>
+<li><strong>Items management:</strong> Created institution linking for multi-account management</li>
+<li><strong>API telemetry:</strong> Built logging for all Plaid requests with response times, status codes, and error messages</li>
+<li><strong>Deduplication:</strong> Implemented transaction deduplication logic matching on name, amount, date within 4-day window</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li>SQL views with CASE statements for category normalization and name consolidation</li>
+<li>Plaid service wrapper logging all API calls before/after with timing</li>
+<li>Credit limit extraction from Plaid liabilities endpoint</li>
+<li>Cursor sync fix for transaction pagination</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="november-2024"><summary><span>November 2024</span><small>Core infrastructure</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Core Application Infrastructure</strong>
+<ul>
+<li><strong>Daily expense chart:</strong> Chart.js line chart with date grouping, click-to-filter by category</li>
+<li><strong>Transactions view:</strong> Paginated transaction list with search, category filter, date range filter</li>
+<li><strong>Expenses view:</strong> Expense aggregation by category with pie chart breakdown</li>
+<li><strong>Accounts page:</strong> Institution list with account balances and last refresh dates</li>
+<li><strong>Net income:</strong> Monthly income calculation with salary detection</li>
+<li><strong>Credential storage:</strong> Created secure encrypted credential storage for Plaid</li>
+<li><strong>Cursor pagination:</strong> Implemented Plaid cursor-based sync for efficient transaction updates</li>
+<li><strong>Dynamic group labels:</strong> Category grouping with configurable label mappings</li>
+</ul>
+</div>
+<div class="category">
+<div class="category-title">Key Code Changes</div>
+<ul class="category-list">
+<li>Flask blueprints for modular route organization</li>
+<li>Jinja2 templates for server-rendered pages (later replaced with React)</li>
+<li>PostgreSQL schema with foreign key relationships</li>
+<li>Plaid Link integration for account connection flow</li>
+</ul>
+</div>
+</div></details>
+<details class="change"  id="july-2024"><summary><span>July 2024</span><small>Project start</small></summary><div class="month-content">
+<div class="month-summary">
+<strong>Project Initialization</strong>
+<ul>
+<li><strong>Flask app:</strong> Created main application entry point with configuration loading</li>
+<li><strong>Plaid integration:</strong> Built Plaid service with client initialization and basic API calls</li>
+<li><strong>Database setup:</strong> PostgreSQL connection with psycopg2, initial schema creation</li>
+<li><strong>Configuration:</strong> Environment-based config with API credentials, database connection</li>
+</ul>
+</div>
+</div></details>
+<details class="change" id="summary"><summary><span>Version history</span></summary><div class="versiontable"><div id="summary">
+<h2>Summary</h2>
+<h3>Highlights by Month</h3>
+<table class="summary-table">
+<thead>
+<tr><th>Year</th><th>Month</th><th>Key Features</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="9">2026</td><td>Oct</td><td>Raw archive, provider removals, staging rebuild, per-lot holdings, auto-categorizer, CSV card import</td></tr>
+<tr><td>Sep</td><td>Payments redesign, Connect Institution, card benefits check, cash reconciliation</td></tr>
+<tr><td>Aug</td><td>Boot watchdog, feed gap reconstruction, expenses drill-down</td></tr>
+<tr><td>Jul</td><td>Performance pass, Ratios page, annual subscriptions, expenses search</td></tr>
+<tr><td>Jun</td><td>Real-time webhooks, quadrant dashboard, loan ledger, runway and payments alerts</td></tr>
+<tr><td>May</td><td>OIDC sign-in, closed-card history</td></tr>
+<tr><td>Apr</td><td>Production brokerage connection, holdings view variants, token reliability fix, Airflow recovery, external liveness monitoring</td></tr>
+<tr><td>Mar</td><td>Brokerage integrations (Schwab, SnapTrade), reimbursement tracking, page redesigns, mobile expansion</td></tr>
+<tr><td>Jan</td><td>Historical bank balances, PWA support, server migration, analytics mat views</td></tr>
+<tr><td rowspan="8">2025</td><td>Dec</td><td>Docker containers, API key auth, mobile app, token encryption, 100x performance gains</td></tr>
+<tr><td>Nov</td><td>Materialized views (400ms to &lt;1ms), DAG refresh task</td></tr>
+<tr><td>Oct</td><td>Top N transactions, balance change tracking</td></tr>
+<tr><td>Sep</td><td>Chart scaling, net worth refinements</td></tr>
+<tr><td>Aug</td><td>Drag-to-select charts, payment filtering overhaul</td></tr>
+<tr><td>Jul</td><td>Transfer detection, realized gains, stock sales FIFO</td></tr>
+<tr><td>Jun</td><td>React 18 frontend, Vite, TanStack Query, Airflow DAGs</td></tr>
+<tr><td>Jan</td><td>D3 treemap, subscriptions, transaction CRUD, Docker</td></tr>
+<tr><td rowspan="3">2024</td><td>Dec</td><td>Cash flow views, API telemetry, deduplication</td></tr>
+<tr><td>Nov</td><td>Core infrastructure, cursor pagination, expense charts</td></tr>
+<tr><td>Jul</td><td>Project start, Flask + Plaid integration</td></tr>
+</tbody>
+</table>
+<h3>Version Reference</h3>
+<table class="summary-table">
+<thead>
+<tr><th>Version</th><th>Date</th><th>Milestone</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="version-badge">v0.1.0</span></td><td>2024-07-09</td><td>Project start - Flask + Plaid foundation</td></tr>
+<tr><td><span class="version-badge">v0.2.0</span></td><td>2024-11-23</td><td>Core infrastructure - expense charts, cursor pagination</td></tr>
+<tr><td><span class="version-badge">v0.3.0</span></td><td>2024-12-13</td><td>Cash flow analysis, API telemetry</td></tr>
+<tr><td><span class="version-badge">v0.4.0</span></td><td>2025-01-22</td><td>Treemap visualization, subscriptions</td></tr>
+<tr><td><span class="version-badge">v1.0.0</span></td><td>2025-06-19</td><td>React 18 frontend, Vite, Airflow DAGs</td></tr>
+<tr><td><span class="version-badge">v2.0.0</span></td><td>2025-07-26</td><td>Transfer detection, realized gains tracking</td></tr>
+<tr><td><span class="version-badge">v2.1.0</span></td><td>2025-08-30</td><td>Google-style chart interactions, drag-to-select</td></tr>
+<tr><td><span class="version-badge">v2.2.0</span></td><td>2025-11-30</td><td>Materialized views, query optimization</td></tr>
+<tr><td><span class="version-badge">v2.3.0</span></td><td>2025-12-17</td><td>Flexible date filtering, data lineage</td></tr>
+<tr><td><span class="version-badge">v2.4.0</span></td><td>2025-12-23</td><td>API performance optimization, stock splits, lazy loading</td></tr>
+<tr><td><span class="version-badge">v2.5.0</span></td><td>2025-12-26</td><td>Location tracking, raw data capture, monthly cash flow analytics</td></tr>
+<tr><td><span class="version-badge">v3.0.0</span></td><td>2025-12-30</td><td>Mobile app with 5-tab navigation, token encryption, mobile-optimized APIs</td></tr>
+<tr><td><span class="version-badge">v3.1.0</span></td><td>2025-12-31</td><td>Docker containerization, API key authentication, network isolation</td></tr>
+<tr><td><span class="version-badge">v3.2.0</span></td><td>2026-01-22</td><td>Historical bank balances, PWA support, analytics materialized views, server migration</td></tr>
+<tr><td><span class="version-badge">v3.3.0</span></td><td>2026-03-06</td><td>Brokerage integrations (Schwab, SnapTrade), reimbursement tracking, page redesigns, mobile expansion</td></tr>
+<tr><td><span class="version-badge">v3.4.0</span></td><td>2026-04-14</td><td>Production brokerage connection, holdings view variants, reliability hardening, external liveness monitoring</td></tr>
+<tr><td><span class="version-badge">v3.5.0</span></td><td>2026-05-05</td><td>OIDC sign-in</td></tr>
+<tr><td><span class="version-badge">v3.6.0</span></td><td>2026-06-19</td><td>Real-time webhooks, quadrant dashboard, proactive alerts</td></tr>
+<tr><td><span class="version-badge">v3.7.0</span></td><td>2026-07-03</td><td>Performance pass, Ratios page, annual subscriptions</td></tr>
+<tr><td><span class="version-badge">v3.8.0</span></td><td>2026-08-14</td><td>Boot watchdog, feed gap reconstruction</td></tr>
+<tr><td><span class="version-badge">v3.9.0</span></td><td>2026-09-02</td><td>Payments redesign, Connect Institution</td></tr>
+<tr><td><span class="version-badge">v4.0.0</span></td><td>2026-10-13</td><td>Raw archive, staging rebuild, provider removals</td></tr>
+</tbody>
+</table>
+</div></div></details>
+<footer class="footer between"><a href="/docs/financial-data-fetcher.html">← Project</a><a href="/docs/demo/">Dashboard →</a></footer>
+</main><script>
+const query=document.querySelector('#query'),rows=Array.from(document.querySelectorAll('.change'));
+query.oninput=()=>{const text=query.value.toLowerCase().trim();rows.forEach((el,i)=>{el.hidden=!el.textContent.toLowerCase().includes(text);el.open=text?!el.hidden:i===0});document.querySelector('#empty').hidden=rows.some(r=>!r.hidden)}
+function jump(){let entry=document.getElementById(location.hash.slice(1));if(entry?.matches('.change')){entry.open=true;entry.scrollIntoView()}}
+addEventListener('hashchange',jump);jump();
+</script></body></html>

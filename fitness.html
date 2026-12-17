@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Fitness · Miguel Duran</title>
+  <meta name="description" content="Try a sample workout in Fitness, Miguel Duran’s iPhone app for logging lifts and tracking personal records.">
+  <link rel="icon" href="/docs/assets/fitness.png">
+  <link rel="stylesheet" href="/docs/assets/simple.css">
+  <link rel="stylesheet" href="/docs/assets/fitness.css">
+  <script defer src="/docs/assets/fitness.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a href="/docs/" aria-label="Miguel Duran’s portfolio" class="signature"><img src="/docs/assets/mark.svg" alt="">md.</a>
+      <nav aria-label="Portfolio"><a href="/docs/#work"><span aria-hidden="true">←</span> All projects</a></nav>
+    </header>
+    <main>
+      <div class="pitch">
+        <img class="icon" alt="" src="/docs/assets/fitness.png" width="74" height="74">
+        <h1>Fitness<span>.</span></h1>
+        <p>I built this iPhone app to log my sets and see how my lifts change over time.</p>
+        <button class="try" aria-controls="demo"><span>Log a sample set</span><span aria-hidden="true">→</span></button>
+      </div>
+      <section class="stage" aria-label="Interactive iPhone demo">
+        <svg id="contours" viewBox="0 0 680 640" fill="none" aria-hidden="true"></svg>
+        <div class="phone">
+          <div class="screen" id="demo">
+            <div class="status" aria-hidden="true">
+              <span>9:41</span><i></i>
+              <svg viewBox="0 0 65 14" fill="currentColor">
+                <path d="M0 9h3v4H0zm4-3h3v7H4zm4-2h3v9H8zm4-3h3v12h-3z"/>
+                <path d="M19 4Q27-3 35 4L33 6Q27 1 21 6ZM22 7Q27 2 32 7L30 9Q27 6 24 9ZM25 10Q27 8 29 10L27 13Z"/>
+                <rect x="40" y="2" width="22" height="10" rx="3" fill="none" stroke="currentColor" opacity=".6"/>
+                <rect x="41.5" y="3.5" width="19" height="7" rx="1.5"/><path d="M63 5q3 2 0 4Z"/>
+              </svg>
+            </div>
+            <div class="app-title">
+              <h2 id="viewName" tabindex="-1">Stats</h2>
+              <span>Sample data</span>
+            </div>
+            <div class="views">
+              <section id="stats" aria-label="Training stats">
+                <div class="card volume">
+                  <div class="pair"><h3>Weekly volume</h3><span id="period"></span></div>
+                  <p class="total"><strong id="total"></strong> lb</p>
+                  <div class="bars" role="group" aria-label="Select a week"></div>
+                </div>
+                <div class="records">
+                  <h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="m12 1 3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6L12 18.4 5.2 22l1.3-7.6L1 9l7.6-1.1Z"/></svg>Personal records</h3>
+                  <div class="card" id="best"></div>
+                </div>
+              </section>
+              <section id="log" aria-label="Log a sample set" hidden>
+                <div class="card editor">
+                  <div class="exercise">
+                    <select id="lift" aria-label="Exercise"></select>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                  <p id="last"></p>
+                  <div class="steps">
+                    <div><label for="weight">Weight (lb)</label>
+                      <div class="step"><button data-change="-5" aria-label="Decrease weight">−</button><output id="weight"></output><button data-change="5" aria-label="Increase weight">+</button></div>
+                    </div>
+                    <div><label for="reps">Reps</label>
+                      <div class="step"><button data-change="-1" aria-label="Decrease reps">−</button><output id="reps"></output><button data-change="1" aria-label="Increase reps">+</button></div>
+                    </div>
+                  </div>
+                  <button id="save">Log set</button>
+                </div>
+                <div class="pair session"><h3>Today’s sets</h3><button id="undo">Undo last</button></div>
+                <div id="sets" class="card"></div>
+                <p id="feedback" role="status"></p>
+              </section>
+              <section id="history" aria-label="Workout history" hidden>
+                <h3>Recent workouts</h3>
+                <div id="days"></div>
+              </section>
+            </div>
+            <div class="dock" role="group" aria-label="Demo screens">
+              <button aria-controls="log" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M8 12h8m-4-4v8"/></svg>Log
+              </button>
+              <button aria-controls="history" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3.5h1m3 0h1"/></svg>History
+              </button>
+              <button aria-controls="stats" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:4.5"><path d="M5 19v-6m7 6V5m7 14V9"/></svg>Stats
+              </button>
+            </div>
+          </div>
+        </div>
+        <button id="reset" hidden>↺ &nbsp; Reset demo</button>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

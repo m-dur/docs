@@ -1,0 +1,86 @@
+html,body.detail-view{background:#0c141b!important;margin:0;max-width:100%;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:dark}
+.detail-view{--term-bg:#101c24;--term-fg:#f4f3ee;--term-accent:#eec17a;--term-green:#80dabb;--term-border:#33434e}
+.report-head{box-sizing:border-box;height:68px;padding:0 3%;background:#0c141b;border-bottom:1px solid #30404d;display:flex;align-items:center;gap:16px;justify-content:space-between;z-index:1300;position:relative}
+.report-head .wordmark{display:flex;gap:12px;align-items:center;font:500 20px Georgia,serif;letter-spacing:-.04em;color:#f8f3e9}.wordmark img{width:30px}.report-head .report-nav{display:flex;align-items:center;gap:21px}.report-head .report-nav a{color:#eec17a;font-size:14px}
+.report-head small{font:11px Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;color:#bac9d5}
+.detail-view #root .demo-banner,.detail-view #root .demo-banner+header,.detail-view #root aside[class*="_sidebar_f9ajq"]{display:none!important}
+.detail-view #root [class*="_appContainer_637sc"]{background:#0c141b;min-height:calc(100dvh - 68px);max-height:calc(100dvh - 68px);overflow:auto}
+.detail-view #root [class*="_mainLayout_637sc"]{flex:1 1 auto;min-height:0}
+.detail-view #root main[class*="_contentArea_637sc"]{padding:18px;margin-left:0!important;width:100%;min-height:0;overflow:auto;color:#f5f3ed}
+.detail-view #root :is([class^="_quad_"],[class^="_tile_"]){background:#15222d;border-color:#304453}
+.detail-view #root [class^="_tile_"]{background:#192b37}
+.detail-view #root [class^="_quad_"] [class*="Title"]{color:#f1ca8d}
+.detail-view #root main button:focus-visible{outline:2px solid #eec17a;outline-offset:2px}
+.detail-view .demo-toast{width:max-content;max-width:94vw}
+@media(max-width:800px){
+.report-head{height:60px;gap:8px}.report-head .wordmark{font-size:0;gap:0}.report-head .wordmark img{width:25px}.report-head .wordmark:after{content:'Demo';font:17px Georgia,serif;margin-left:7px}.report-head small{display:none}.report-head .report-nav{gap:14px}.report-head .report-nav a{font-size:13px}
+.detail-view #root [class*="_appContainer_637sc"]{min-height:calc(100dvh - 60px);max-height:calc(100dvh - 60px)}
+.detail-view #root main[class*="_contentArea_637sc"]{padding:10px}
+}
+@media(max-width:450px){.report-nav a:first-of-type{display:none}}
+/* Alternate between the overview and the full read-only reports without a fixed rail. */
+body.detail-view #root main[class*="_contentArea"]{min-width:0;flex:1 1 auto;max-width:100%;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#e7eceb;--theme-bg:#0c141b;--theme-text:#f4efe5}
+body.detail-view #root main>div:first-child{
+ --term-bg:#0c141b;--term-bg-med:#14212c;--term-text:#e8edeb;--term-text-dim:#afc1ca;--term-border:#3a4957;--term-accent:#eec17a;--term-accent-green:#80dabb;--term-accent-green-dark:#1b574c;--term-accent-red:#fa9785;
+ --light-bg:#0c141b;--light-text:#e7eceb;--light-text-secondary:#b1c3cd;--light-border:#33434c;--light-card-bg:#14212c;--light-header-bg:#1c2b38;--light-hover-bg:#213445;--light-accent:#eec17a;
+ --v2-bg:#0c141b;--v2-surface:#14202a;--v2-surface-hover:#1d2b37;--v2-border:#31414e;--v2-text:#f3f3ee;--v2-text-muted:#a9bfc8;--v2-text-dim:#a2b3bd;--v2-green:#83d4b4;--v2-accent:#eec17a;--v2-accent-dim:#eec17a1e;--v2-font-body:'Helvetica Neue',Helvetica,Arial,sans-serif;
+ --card-bg:#14212c;--tile-bg:#192936;--border:#354656;--text:#f4f0e5;--dim:#becbd2;--muted:#a2b4c2;
+ box-sizing:border-box;min-width:0;max-width:100%;color:#e7eceb;background:#0c141b;min-height:0;
+}
+.detail-view #root main h1,.detail-view #root main [class*="_pageTitle"]{font:400 clamp(28px,3vw,40px)/1.18 'Iowan Old Style',Georgia,serif;color:#faf3e7;letter-spacing:-.03em;text-shadow:none}
+.detail-view #root main ._container_rhvq4_1{--theme-text:#202a30}
+.detail-view #root main [class*="_container_rhvq4"] [class*="Card"]{color:#24343d}
+.detail-view #root main [class*="_contentArea"]{background-color:#0c141b}
+.detail-view #root main [class*="_tableWrapper"],.detail-view #root main [class*="_tableContainer"],.detail-view #root main [class*="_tableScroll"]{max-width:100%;overflow-x:auto}
+.detail-view #root main :is([class*="_tabButtons"],[class*="_tabNavigation"],[class*="_tabBar"],[class*="_tabs_"],[class*="_toggle_1wdms"]){max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.detail-view #root main :is([class*="_tabButtons"],[class*="_tabNavigation"],[class*="_tabBar"],[class*="_tabs_"]) button{flex-shrink:0}
+.detail-view #root main [class*="_dashboardGrid_hwqg"]{grid-template-columns:minmax(0,1fr)!important}
+.detail-view #root main [class*="_dashboardGrid_hwqg"]>*{min-width:0;max-width:100%;grid-column:1;overflow:auto}
+@media(max-width:900px){
+ .detail-view #root main>div:first-child{padding:10px!important;box-sizing:border-box;max-width:100%!important;width:100%!important}
+ .detail-view #root main>div:first-child:not([class*="_dashboard_1l6bg"]) {overflow-x:visible}
+ .detail-view #root main [class*="_dashboard_1l6bg"]{height:auto!important;min-height:0;overflow:visible}
+ .detail-view #root main [class*="_grid_1l6bg"]{flex-direction:column;flex:none}
+ .detail-view #root main [class*="_gridCol_1l6bg"]{flex:none}
+ .detail-view #root main [class*="_quad_1l6bg"]{min-height:440px;overflow:auto}
+ .detail-view #root main [class*="_tile_1l6bg"]{min-width:275px;overflow:auto}
+ .detail-view #root main :is([class*="_filterBar_"],[class*="_filterContainer_"],[class*="_filterRow_"],[class*="_header_"],[class*="_pageHeader_"],[class*="_statsBar_"],[class*="_headerButtons_"],[class*="_summaryCards_"],[class*="_toolbar_"],[class*="_pagination_"]){flex-wrap:wrap;max-width:100%;box-sizing:border-box;gap:8px}
+ .detail-view #root main [class*="_page_8a81v"]>div:first-child{flex-wrap:wrap}
+ .detail-view #root main [class*="_page_8a81v"]>div:first-child>div{flex-wrap:wrap;max-width:100%;overflow:auto}
+ .detail-view #root main :is([class*="_summaryCard_"],[class*="_statCard_"]){min-width:0;max-width:100%;box-sizing:border-box}
+ .detail-view #root main :is([class*="_pageInner_"],[class*="_chartWrap_"],[class*="_tabContent_"],[class*="_tabContentActive_"],[class*="_summarySection_"],[class*="_filtersContainer_"]){max-width:100%;box-sizing:border-box;min-width:0}
+ .detail-view #root main :is([class*="_summaryGrid_"],[class*="_statsContainer_"],[class*="_statsGrid_"],[class*="_statsRow_"],[class*="_loanGrid_"],[class*="_institutionsGrid_"],[class*="_page_8a81v"]>div[style*="grid-template-columns"]){grid-template-columns:1fr!important}
+ .detail-view #root main :is([class*="_pageHeader_"],[class*="_filterContainer_"],[class*="_filterRow_"],[class*="_statsBar_"],[class*="_tabs_"],[class*="_headerButtons_"])>*{max-width:100%;box-sizing:border-box}
+ .detail-view #root main [class*="_pageInner_"]>div{max-width:100%;box-sizing:border-box}
+ .detail-view #root main [class*="_container_ulbr2"]>div{overflow-x:auto}
+ .detail-view #root main [class*="_container_ulbr2"] input{min-width:0;max-width:100%}
+ .detail-view #root main [class*="_pageHeader_"] h1{font-size:28px}
+}
+.detail-view #root main[class*="_contentArea_637sc"]{box-sizing:border-box}
+@media(max-width:900px){
+.detail-view #root main [class*="_dashboard_1l6bg"]{position:relative;inset:auto;padding:0!important}
+.detail-view #root main [class*="_gridCol_1l6bg"]>[class*="_quad_"]{width:100%;box-sizing:border-box;flex:none;height:450px;min-height:450px}
+.detail-view #root main :is([class*="_mini_1l6bg"],[class*="_body_1l6bg"]){min-width:0;max-width:100%}
+.detail-view #root main [class*="_mini_1l6bg"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.detail-view #root main [class*="_tile_1l6bg"]{min-width:0;overflow:auto;box-sizing:border-box;max-width:100%}
+.detail-view #root main [class*="_tileHead_1l6bg"]{overflow:auto;flex-wrap:wrap}
+.detail-view #root main [class*="_pageInner_"]>div:not([role="dialog"]){overflow-x:auto}
+.detail-view #root main [class*="_pageInner_"]{padding-inline:0}
+.detail-view #root main [class*="_container_ulbr2"] ._pageHeader_ulbr2_447{margin-bottom:12px}
+.detail-view #root main [class*="_page_8a81v"]>div{max-width:100%;box-sizing:border-box}
+.detail-view #root main [class*="_page_8a81v"]>div:not(:first-child){overflow-x:auto}
+.detail-view #root main [class*="_expensesPage_i08iw"]>div{max-width:100%;overflow-x:auto;box-sizing:border-box}
+.detail-view #root main [class*="_filterBar_1l6bg"] input{min-width:0}
+.detail-view #root main [class*="_header_hwqg"]{padding:14px;gap:16px;justify-content:center}
+.detail-view #root main [class*="_header_hwqg"] h1{font-size:27px}
+}
+@media(max-width:900px){
+.detail-view #root main [class*="_loanHeader2_d5paf"],.detail-view #root main [class*="_loanHeader2_d5paf"] div {flex-wrap:wrap!important;max-width:100%!important;min-width:0;gap:9px!important}
+.detail-view #root main [class*="_cardWide_d5paf"]{padding:16px}
+.detail-view #root main :is([class*="_overviewGrid_rm5vi"],[class*="_summaryBar_rm5vi"],[class*="_accountsGrid_rm5vi"]){grid-template-columns:minmax(0,1fr)!important;display:grid!important;gap:10px}
+.detail-view #root main [class*="_overviewGrid_rm5vi"]>*{grid-column:1!important;max-width:100%;min-width:0}
+.detail-view #root main [class*="_card_rm5vi"]{padding:18px;grid-column:1!important;box-sizing:border-box;max-width:100%;min-width:0}
+.detail-view #root main [class*="_tileHead_1l6bg"] > *{min-width:0}
+.detail-view #root main [class*="_tabs_1l6bg"]{flex-wrap:wrap;overflow:visible;width:100%;flex-basis:100%}
+.detail-view #root main [class*="_toggle_1wdms"]{display:flex;box-sizing:border-box;overflow-x:auto}
+}

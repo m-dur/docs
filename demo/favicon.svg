@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#f5f1e8"/>
-  <text x="32" y="44" text-anchor="middle"
-        font-family="Georgia, 'Fraunces', serif"
-        font-size="44" font-weight="500"
-        fill="#2c5e3f">§</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36"><path fill="#ee623f" d="M0 30 15 4h6L6 30zm10 0L25 4h6L16 30zm10 0 9.8-17L40 30h-7l-3-5.4-3 5.4z"/></svg>

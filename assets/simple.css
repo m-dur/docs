@@ -1,0 +1,103 @@
+:root {
+  --ink: #182527;
+  --muted: #536365;
+  --line: #cfd4cf;
+  --paper: #f7f6f1;
+  --orange: #ec5b34;
+  --gold: #efc07b;
+}
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased }
+a { color: inherit; text-decoration: none }
+a, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+:focus-visible { outline: 3px solid #529bd0; outline-offset: 5px }
+.page { width: min(1080px,87%); margin: 0 auto; padding-bottom: max(44px,env(safe-area-inset-bottom)) }
+header, .signature, nav, nav a { display: flex; align-items: center }
+header { justify-content: space-between; min-height: clamp(76px,10.5vh,104px) }
+.signature { font-size: 25px; font-weight: 700; letter-spacing: -.067em; gap: 10px; min-height: 44px }
+.signature img { width: 34px; height: 32px }
+nav { gap: clamp(20px,3vw,37px) }
+nav a { min-height: 44px; font-weight: 500; font-size: 15px; gap: 5px }
+nav a:hover { text-decoration: underline; text-underline-offset: 5px }
+h1, p, figure { margin: 0 }
+.intro { display: grid; grid-template-columns: 55% 45%; align-items: center; padding: clamp(45px,8.2vh,96px) 0 clamp(56px,9vh,106px) }
+.intro h1 { font-weight: 600; font-size: clamp(55px,7.65vw,97px); line-height: 1.04; letter-spacing: -.066em }
+.intro h1 span { color: var(--orange) }
+.intro p { color: var(--muted); font-size: clamp(20px,2.05vw,26px); line-height: 1.3; letter-spacing: -.029em; margin-top: 14px }
+#mountain { display: block; width: 100% }
+.projects { border-bottom: 1px solid var(--line) }
+.item { display: grid; align-items: center; grid-template-columns: auto 1fr 37% 30px; column-gap: 20px; border-top: 1px solid var(--line); min-height: clamp(86px,10.6vh,108px); cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+.art { width: 44px; height: 44px; border-radius: 11px }
+.name { font-weight: 500; font-size: clamp(19px,1.85vw,23px); letter-spacing: -.038em }
+.desc { color: var(--muted); font-size: 16px; letter-spacing: -.015em }
+.arrow,.plus { font-size: 26px; justify-self: center; font-weight: 300; line-height: 1 }
+details[open] .plus { transform: rotate(45deg) }
+details p { margin: -2px 40px 28px 64px; color: var(--muted); max-width: 570px; line-height: 1.6 }
+.item:hover .name { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px }
+.item:hover .arrow { transform: translateX(4px) }
+.night { --ink: #faf3e8; --muted: #bac6cb; --paper: #0c141b; background: radial-gradient(ellipse 68% 62% at 50% 20%,#19283365,transparent),var(--paper); min-height: 100svh; color-scheme:dark }
+.night .signature img { filter:brightness(0) saturate(100%) invert(80%) sepia(27%) saturate(779%) hue-rotate(345deg) brightness(102%) contrast(88%) }
+.night .page { width: min(1180px,88%) }
+.center { text-align: center; padding: clamp(66px,11vh,136px) 0 0 }
+.center h1 { font-family: "Iowan Old Style",Baskerville,Georgia,serif; font-size: clamp(64px,7.6vw,105px); line-height: 1.04; font-weight: 400; letter-spacing: -.052em }
+.center em { color: var(--gold) }
+.center p { color: var(--muted); font-size: clamp(19px,1.55vw,23px); letter-spacing: -.017em; line-height: 1.45; max-width: 520px; margin: 24px auto 0; text-wrap: balance }
+.open { display: inline-flex; align-items: center; justify-content: center; gap: 20px; background: var(--gold); color:#0e171b; padding: 0 24px; height: 52px; min-width: 165px; margin-top: 32px; font-weight: 500; border-radius: 8px }
+.open span { font-size: 21px }
+.open:hover { background: #ffdaa0 }
+.open:hover span { transform: translateX(3px) }
+.trend { margin: clamp(50px,7vh,88px) auto 0; height: clamp(150px,28svh,310px); width: 100%; position:relative }
+.trend svg { height: 100%; width: 100%; display: block; overflow: visible }
+.trend input { display: block; position: absolute; inset: 0; opacity:0; height:100%; width:100%; cursor:crosshair; touch-action:pan-y; margin:0 }
+.trend:has(input:focus-visible) { outline: 2px solid #539dcc; outline-offset: 4px }
+.trend figcaption { display:flex; justify-content:space-between; font: 12px Menlo,monospace; color: #a5b4bc; padding: 7px 0 32px }
+.readout { pointer-events: none; position: absolute; inset:0 }
+.readout i { width: 10px; height:10px; position:absolute; border-radius:50%; background:#ffdea7; box-shadow:0 0 0 6px #eec17a30,0 0 24px #efc07b94; transform:translate(-50%,-50%) }
+.readout output { position:absolute; background:#f7e4c3; color:#13202a; border-radius:6px; padding:6px 10px; font-variant-numeric:tabular-nums; font-size:14px; white-space:nowrap }
+@media(max-width:810px) {
+ .item { grid-template-columns: auto 1fr 22px; grid-template-rows:auto auto; row-gap:3px; column-gap:15px; align-content:center }
+ .item .art,.item .arrow,.item .plus { grid-row:1/3 }
+ .arrow,.plus { grid-column:3 }
+ .name,.desc { grid-column:2 }
+ .name { line-height:1.15; font-size:20px }
+ .desc { font-size:15px }
+ .intro h1 { font-size:7.4vw }
+}
+@media(max-width:680px){
+ .page,.night .page { width:89%; padding-bottom:36px }
+ header { min-height:68px }
+ .signature { font-size:22px; gap:6px }
+ .signature img { width:28px }
+ nav { gap:17px }
+ nav a { font-size:14px }
+ .intro { display:flex; flex-direction:column; align-items:stretch; padding:clamp(32px,5.7svh,62px) 0 32px }
+ .intro h1 { font-size:min(14.45vw,82px) }
+ .intro p { font-size:20px; margin-top:10px }
+ #mountain { width:100%;max-width:404px;margin:24px auto 0 }
+ .item { min-height:86px;column-gap:13px }
+ .art { width:41px;height:41px }
+ .name { font-size:19px }
+ .desc { font-size:14px }
+ details p { margin:0 10px 24px 54px; font-size:15px }
+ .center { padding-top:clamp(48px,10svh,94px) }
+ .center h1 { font-size:min(14.4vw,74px);line-height:1.03 }
+ .center em { display:block }
+ .center p { font-size:18px;max-width:350px;margin-top:18px }
+ .open { margin-top:26px;min-width:156px;height:49px }
+ .trend { margin-top:clamp(44px,8svh,82px);height:clamp(120px,25svh,230px) }
+ .trend figcaption { font-size:11px }
+}
+@media(max-width:365px){
+ nav { gap:11px }
+ nav a { font-size:13px }
+ .item { column-gap:9px;min-height:76px }
+ .name { font-size:17px }
+ .desc { font-size:12px }
+ .art { width:37px;height:37px }
+ .intro { padding-top:27px;padding-bottom:24px }
+ #mountain { margin-top:18px }
+ .center p { font-size:17px }
+ .intro p { font-size:18px }
+}
+@media(prefers-reduced-motion:no-preference){.arrow,.plus,.open span{transition:transform .18s ease}}

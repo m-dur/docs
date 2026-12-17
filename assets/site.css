@@ -1,0 +1,28 @@
+h1{font-synthesis:none}
+.bio{display:grid;grid-template-columns:1.3fr 1fr;gap:8%;padding-bottom:60px}
+.bio h2{font-size:23px;letter-spacing:-.04em;margin-bottom:14px}
+.bio p{font-size:17px;color:var(--muted);line-height:1.65}
+#contact .navlinks{flex-wrap:wrap;gap:0 24px}
+.top .navlinks{gap:24px}
+.chartarea{position:relative;isolation:isolate}
+.chartarea input{width:100%;height:100%;position:absolute;inset:0;appearance:none;opacity:0;margin:0;cursor:crosshair;touch-action:pan-y}
+.chartarea:has(:focus-visible){outline:2px solid #88b6d8;outline-offset:4px}
+.chartarea output{position:absolute;padding:5px 9px;background:#f6f2e9;color:#14242d;font-size:13px;font-weight:500;box-shadow:0 2px 12px #0003;border-radius:6px;white-space:nowrap;pointer-events:none}
+.chartarea svg{min-height:100px;overflow:visible}
+.gridview .chart,.gridview .panel{display:flex;flex-direction:column}
+.detail{margin-top:auto;padding-top:21px;display:inline-flex;align-self:flex-start;min-height:42px;color:var(--gold);font-size:14px}
+.detail:hover{text-decoration:underline;text-underline-offset:4px}
+.dashboard .chart .axis{margin-bottom:12px}.dashboard .asset{grid-template-columns:12px 1fr 56px 86px}
+.dashboard .floor{font-size:14px;margin:11px 0;color:#c2cfd7}
+.engineering{margin:26px 0 12px}
+.dash-top .badge{font-size:11px}
+#dashboard .dnav a{transition:color .2s}
+#dashboard .gridview>*{scroll-margin-top:15px}
+@keyframes targetPulse{0%,40%{outline-color:#eec17a}100%{outline-color:transparent}}
+@media(prefers-reduced-motion:no-preference){.gridview .accent-panel{outline:1px solid transparent;outline-offset:2px;animation:targetPulse 1.6s}}
+@media(max-width:940px){.top .navlinks{gap:14px}.case .navlinks{font-size:13px}.case .top .brand{font-size:17px}.case .top .button{font-size:13px}.bio{gap:28px}.dashboard .barrow{grid-template-columns:80px 1fr 78px}}
+@media(max-width:760px){.top .navlinks{gap:14px}.bio{grid-template-columns:auto;gap:22px;padding:0 0 36px}.bio p{font-size:16px;line-height:1.55}.bio h2{margin-bottom:10px}.dashboard .bars{gap:14px}.dashboard .top .brand{font-size:0;gap:0}.dashboard .top .brand:after{content:"Ledger";font:500 21px var(--serif);margin-left:7px}.case .navlinks .optional{display:none}.chart .tabs button{min-height:40px}.casehero{padding:34px 0}.case .top .navlinks{gap:10px}.feature .copy p{font-size:15px}.dashboard .chart .axis{margin-bottom:0}.dashboard .asset{grid-template-columns:10px 1fr 48px 70px}.lineitem{grid-template-columns:54px 1fr auto}.case .brand{font-size:17px}.case .top .button{padding:0 11px}.dashboard .value{font-size:29px}.dashboard .dnav{bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(max-width:480px){.casehero .actions{gap:16px}.top .navlinks{gap:12px}.casehero .actions .button{padding-inline:14px}.casehero .textlink{gap:5px}}
+@media(max-width:385px){.case .top .brand{font-size:15px}.case .navlinks a{font-size:12px}.dashboard .top .brand{font-size:0}.dashboard .top .brand:after{font-size:17px}.casehero .actions{gap:10px}.casehero .actions .button{padding:0 10px;font-size:13px}.casehero .actions a{font-size:13px}.dashboard .axis{font-size:10px}.dashboard .asset{grid-template-columns:9px 1fr 44px 65px}.dashboard .mono{letter-spacing:.03em}.dashboard .top .button{padding:0 8px}}
+@media(max-width:760px){.dashboard .top .brand:after{content:none}.dashboard .top .brand{font-size:16px;line-height:1.06;gap:6px;max-width:150px}.dashboard .top .brand .logo{width:26px;min-width:26px}.dashboard .top{gap:6px}.dashboard .navlinks{gap:7px}.casehero .textlink{font-size:14px}}
+@media(max-width:380px){.dashboard .top .brand{font-size:14px}.dashboard .top .brand .logo{display:none}}

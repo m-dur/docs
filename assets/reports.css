@@ -1,0 +1,19 @@
+#reportlinks{border-top:1px solid #30404d;margin-top:32px}
+#reportlinks summary{font-size:20px;letter-spacing:-.02em;padding:24px 0}
+.browse-modal,.browse-modal *,.report-list,.report-list *{box-sizing:border-box}
+button.browse,.report-head a,.browse-modal a,.report-list a{color:#f0f4f5;font:500 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;text-decoration:none}
+button.browse{background:#20303c;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #3c505e;padding:0 15px;min-height:42px;border-radius:8px;cursor:pointer}
+button.browse:before{content:'';width:13px;height:9px;border-block:1.5px solid currentColor;box-sizing:border-box;background:linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat}
+button.browse:hover{background:#344755}.browse-modal{margin:auto;width:min(92vw,610px);border-radius:18px;background:#15222c;color:#f6f3ea;padding:25px;border:1px solid #495965;max-height:86dvh;overflow-y:auto;box-shadow:0 28px 120px #0007}.browse-modal::backdrop{background:#060c14bb;backdrop-filter:blur(8px)}
+.browse-modal .menu-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.browse-modal h2{font:400 30px Georgia,serif;margin:0;color:#faf2df}
+.browse-modal form{margin:0}.browse-modal .menu-top button{font:400 24px/1 Helvetica,Arial,sans-serif;width:42px;height:42px;min-width:0;padding:0;background:#233849;border:none;color:#eeebdd;border-radius:50%;cursor:pointer}
+.browse-modal>a{display:inline-flex;align-items:center;min-height:44px;color:#eec17a;margin:12px 22px 0 0;font-size:14px}
+.report-list{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+.report-list section{padding:0}
+.report-list h3{font:500 12px Menlo,monospace;text-transform:uppercase;color:#efbe7b;letter-spacing:.08em;margin:0;padding:12px 0}
+.report-list a{display:flex;min-height:46px;align-items:center;justify-content:space-between;border-bottom:1px solid #34434d}
+.report-list a[aria-current],.report-list a:hover{color:#efbe7b}.report-list a span{color:#95aabb}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:760px){button.browse{gap:7px;padding:0 11px;min-height:39px;font-size:13px}.report-list{grid-template-columns:1fr;gap:16px}.browse-modal{padding:18px}.browse-modal>a{margin-right:12px}}
+@media(max-width:385px){button.browse{font-size:12px;padding:0 8px}.browse-modal>a{font-size:13px}}

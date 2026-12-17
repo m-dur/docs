@@ -1,18 +1,36 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <!-- The browser refuses every connection except this site's own static files (and map tiles / fonts). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'" />
-  <title>Financial Data Fetcher — Demo</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <style>html,body{background:#1C1C1E;margin:0}</style>
-  <script type="module" crossorigin src="./assets/index-CK-4utzR.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BDCb9pLd.css">
-</head>
-<body>
-  <div id="root"></div>
-</body>
-</html>
+<!doctype html><html lang="en"><head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'self'" />
+ <script src="/docs/assets/demo-route.js"></script>
+ <title>Dashboard · Financial Data Fetcher</title><meta name="description" content="Browse a sample portfolio, cash flow, investments and upcoming bills.">
+ <link rel="icon" href="/docs/assets/mark.svg"><link rel="stylesheet" href="/docs/assets/design.css">
+ <link rel="stylesheet" href="/docs/assets/site.css"><link rel="stylesheet" href="/docs/assets/reports.css">
+ </head><body class="dark">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="peak" viewBox="0 0 40 36"><path fill="currentColor" d="M0 30 15 4h6L6 30zm10 0L25 4h6L16 30zm10 0 9.8-17L40 30h-7l-3-5.4-3 5.4z"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="mug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M5 2v2m5-2v2m5-2v2"/></symbol></defs></svg>
+<main class="case dashboard" id="dashboard">
+<header class="wrap top between"><a class="brand" href="/docs/demo/"><svg class="logo" aria-hidden="true"><use href="#peak"/></svg>Financial Data Fetcher</a><nav class="navlinks" aria-label="Dashboard"><a class="optional" href="/docs/#work">Portfolio</a><button class="browse" data-reports aria-haspopup="dialog">Reports</button><a class="button primary" href="/docs/financial-data-fetcher.html">← Project</a></nav></header>
+<div class="wrap">
+<div class="dash-top between"><div><div class="badge mono gold">Oct 14, 2026 &nbsp; / &nbsp; Sample accounts</div><h1 tabindex="-1">Your finances</h1></div>
+<nav class="dnav" aria-label="Dashboard sections"><a href="#dashboard">Overview</a><a href="#spending">Spending</a><a href="#investing">Investing</a><a href="#bills">Bills</a></nav></div>
+<section class="gridview" aria-label="Financial overview">
+<div class="chart" data-chart="dash"></div>
+<div class="panel" id="spending">
+<div class="between"><h2>Spending</h2><select id="month" class="month" aria-label="Spending month"><option value="10">October</option><option value="09">September</option><option value="08">August</option><option value="07">July</option><option value="06">June</option><option value="05">May</option></select></div>
+<div id="spendrows" aria-live="polite"></div><a class="detail" href="/docs/demo/reports/?route=/expenses">Explore expenses →</a>
+</div>
+<div class="panel" id="investing">
+<div class="between"><h2>Investments</h2><span class="mono">All brokerages</span></div>
+<div id="assetrows"></div><a class="detail" href="/docs/demo/reports/?route=/brokerage">View brokerage →</a>
+</div>
+<div class="panel" id="bills">
+<div class="between"><h2>Upcoming bills</h2><span class="mono">Next 21 days</span></div><div id="upcoming"></div><a class="detail" href="/docs/demo/reports/?route=/payment-history">Payment history →</a></div>
+</section>
+<div id="reportlinks"></div><footer class="footer between"><small>Read-only demo · Fictional accounts</small><div class="navlinks"><a href="/docs/financial-data-fetcher.html">← Project</a><a href="/docs/demo/reports/">Advanced dashboard →</a></div></footer>
+</div></main>
+ <script src="/docs/assets/summary.js"></script><script src="/docs/assets/site.js"></script><script src="/docs/assets/dashboard.js"></script><script src="/docs/assets/reports.js"></script></body></html>

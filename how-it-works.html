@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="referrer" content="no-referrer">
+ <title>How it works · Financial Data Fetcher</title><meta name="description" content="Explore a self-hosted personal finance platform that reconciles bank, credit card and investment data.">
+ <link rel="icon" href="/docs/assets/mark.svg"><link rel="stylesheet" href="/docs/assets/design.css">
+ <link rel="stylesheet" href="/docs/assets/site.css"><link rel="stylesheet" href="/docs/assets/reports.css">
+ </head><body class="dark">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="peak" viewBox="0 0 40 36"><path fill="currentColor" d="M0 30 15 4h6L6 30zm10 0L25 4h6L16 30zm10 0 9.8-17L40 30h-7l-3-5.4-3 5.4z"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-8-8 8 8 8-8" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+<symbol id="mug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M5 2v2m5-2v2m5-2v2"/></symbol></defs></svg>
+<main id="project" class="case">
+<header class="wrap top between">
+<a class="brand" href="/docs/financial-data-fetcher.html"><svg class="logo" aria-hidden="true"><use href="#peak"/></svg>Financial Data Fetcher</a>
+<nav class="navlinks" aria-label="Project"><a class="optional" href="/docs/system.html">System map</a><a class="optional" href="#inside">Architecture</a><a class="optional" href="/docs/changelog.html">Changelog <svg class="icon"><use href="#up"/></svg></a><a class="button primary" href="/docs/financial-data-fetcher.html">← Project</a></nav>
+</header>
+<div class="wrap">
+<section id="purchase" class="trace">
+<div class="mono gold">01 &nbsp; / &nbsp; Transaction history</div>
+<h1 class="storytitle">How many coffees <em>did I buy?</em></h1>
+<div class="tracegrid">
+<div class="steps" role="group" aria-label="Choose a stage in the purchase">
+<button type="button" aria-pressed="true"><span class="index">01</span><span><b>The coffee shop places a hold</b><small>I tap my card. The bank sends a pending charge for $6.40, so the dashboard includes that amount in spending.</small></span></button>
+<button type="button" aria-pressed="false"><span class="index">02</span><span><b>The charge posts</b><small>The bank replaces the hold with a posted charge. The ledger keeps both records and excludes the old hold from the total. I still spent $6.40.</small></span></button>
+<button type="button" aria-pressed="false"><span class="index">03</span><span><b>I order the same coffee again</b><small>Same shop, same amount, different purchase. The bank sends a separate transaction. Both coffees count, bringing my total to $12.80.</small></span></button>
+</div>
+<div class="receipt"><div class="between" style="margin-bottom:12px"><span class="mono">Card activity</span><span class="mono">Sample data</span></div><div id="history" aria-live="polite" aria-atomic="true"></div>
+<button id="next" class="next" type="button"></button></div>
+</div></section>
+<section id="inside" class="under"><div class="mono gold">02 &nbsp; / &nbsp; Architecture</div>
+<h2 class="storytitle">From the bank to <em>the dashboard.</em></h2>
+<details open><summary><b>01</b><span>Collect and archive</span></summary><p>Plaid, SnapTrade and Schwab feed the system alongside CSV imports. When a bank sends a webhook, the API verifies it and fetches the changes. Airflow coordinates scheduled work. I archive the original responses so I can trace a number back to its source.</p></details>
+<details><summary><b>02</b><span>Reconcile the ledger</span></summary><p>PostgreSQL keeps a history of changes. The reporting layer checks explicit flags for removed or replaced records. Matching names and amounts alone can hide a genuine repeat purchase, as the coffee example shows.</p></details>
+<details><summary><b>03</b><span>Update the charts</span></summary><p>When the reporting layer changes, its summary views refresh together. The Flask API serves those results to the React dashboard, where I track cash flow, net worth and investments.</p></details>
+</section>
+<div class="actions engineering"><a href="/docs/system.html" class="button primary">Explore the system <svg class="icon"><use href="#arrow"/></svg></a><a class="textlink" href="/docs/demo/">Open the dashboard →</a></div><footer class="footer between"><small>Financial Data Fetcher &nbsp; / &nbsp; Illustrative figures</small><div class="navlinks"><a href="/docs/financial-data-fetcher.html">← Project</a><a href="/docs/changelog.html">Changelog</a><a href="/docs/demo/">Dashboard →</a></div></footer>
+</div></main>
+ <script src="/docs/assets/site.js"></script><script src="/docs/assets/ledger.js"></script></body></html>
