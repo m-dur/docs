@@ -5,12 +5,37 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/docs/assets/mark.svg">
+  <meta name="theme-color" content="#091525">
+  <script>
+(() => {
+  const root = document.documentElement;
+  const theme = document.querySelector('meta[name="theme-color"]');
+  let timer;
+  function refresh() {
+    clearTimeout(timer);
+    const now = new Date();
+    const day = now.getHours() >= 6 && now.getHours() < 18;
+    const scene = day ? 'rainier' : 'nightfall';
+    if (root.dataset.scene !== scene) {
+      root.dataset.scene = scene;
+      theme.content = day ? '#fcf7eb' : '#091525';
+      root.dispatchEvent(new Event('scenechange'));
+    }
+    // Recheck on the minute to follow travel or a manual clock change.
+    if (!document.hidden) timer = setTimeout(refresh, 60000 - now.getSeconds() * 1000 - now.getMilliseconds());
+  }
+  refresh();
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+  window.addEventListener('pagehide', () => clearTimeout(timer));
+})();
+  </script>
   <link rel="stylesheet" href="/docs/assets/simple.css">
   <title>Miguel Duran</title>
   <meta name="description" content="Analytics engineer in Seattle. Personal projects in finance, music and fitness.">
-  <meta name="theme-color" content="#091525">
-  <link rel="stylesheet" href="/docs/assets/nightfall.css">
-  <script defer src="/docs/assets/nightfall.js"></script>
+  <link rel="stylesheet" href="/docs/assets/nightfall.css?v=8f533d8863cc">
+  <script defer src="/docs/assets/nightfall.js?v=8f533d8863cc"></script>
 </head>
 <body>
   <div class="page">
@@ -25,7 +50,7 @@
     <main>
       <section class="intro">
         <div>
-          <h1>Miguel Duran<span>.</span></h1>
+          <h1>Miguel <em>Duran</em><span>.</span></h1>
           <p>Analytics engineer in Seattle.</p>
         </div>
         <span id="mountain" aria-hidden="true">
