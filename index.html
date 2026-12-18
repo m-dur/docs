@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="/docs/assets/simple.css">
   <title>Miguel Duran</title>
   <meta name="description" content="Analytics engineer in Seattle. Personal projects in finance, music and fitness.">
-  <script defer src="/docs/assets/landscape.js"></script>
+  <meta name="theme-color" content="#091525">
+  <link rel="stylesheet" href="/docs/assets/nightfall.css">
+  <script defer src="/docs/assets/nightfall.js"></script>
 </head>
 <body>
   <div class="page">
@@ -17,6 +19,7 @@
       <nav aria-label="Contact">
         <a href="https://github.com/m-dur" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/mduran4/" target="_blank" rel="noopener">LinkedIn</a>
+        <button type="button" class="motion" hidden aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="playing" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="paused" d="M6 3l15 9L6 21Z"/></svg></button>
       </nav>
     </header>
     <main>
@@ -25,7 +28,9 @@
           <h1>Miguel Duran<span>.</span></h1>
           <p>Analytics engineer in Seattle.</p>
         </div>
-        <svg id="mountain" viewBox="0 0 660 368" aria-hidden="true"></svg>
+        <span id="mountain" aria-hidden="true">
+          <svg id="illustration" viewBox="0 0 1148 414"></svg>
+        </span>
       </section>
       <section class="projects" aria-label="Projects" id="work">
         <a class="item" href="/docs/financial-data-fetcher.html">
