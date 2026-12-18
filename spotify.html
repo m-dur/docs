@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Spotify Analytics · Miguel Duran</title>
+  <meta name="description" content="Explore a fictional year of listening with an interactive sample of Miguel Duran’s Spotify Analytics project.">
+  <link rel="icon" href="/docs/assets/mark.svg">
+  <link rel="stylesheet" href="/docs/assets/simple.css">
+  <link rel="stylesheet" href="/docs/assets/spotify.css">
+  <script defer src="/docs/assets/spotify.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a href="./" class="signature" aria-label="Miguel Duran’s portfolio"><img src="/docs/assets/mark.svg" alt="">md.</a>
+      <nav aria-label="Portfolio"><a href="./#work"><span aria-hidden="true">←</span> All projects</a></nav>
+    </header>
+    <main>
+      <section class="story" aria-labelledby="title">
+        <figure class="record" aria-hidden="true">
+          <div class="vinyl"><span></span></div>
+          <div class="sleeve">
+            <svg viewBox="0 0 300 300" role="presentation">
+              <defs>
+                <linearGradient id="sky" x2="0" y2="1">
+                  <stop stop-color="#c2ebbd"/><stop offset="1" stop-color="#faf5c1"/>
+                </linearGradient>
+                <linearGradient id="light" x2="0" y2="1">
+                  <stop stop-color="#ed5739"/><stop offset="1" stop-color="#ffb461"/>
+                </linearGradient>
+                <filter id="grain">
+                  <feTurbulence type="fractalNoise" baseFrequency=".77" numOctaves="3" stitchTiles="stitch"/>
+                  <feColorMatrix type="saturate" values="0"/>
+                </filter>
+              </defs>
+              <rect width="300" height="300" fill="url(#sky)"/>
+              <circle cx="196" cy="120" r="64" fill="url(#light)"/>
+              <g id="waves"></g>
+              <g fill="none" stroke="#14362b" stroke-linecap="round">
+                <path stroke-width="2" d="M18 18h12m-6-6v12m245-6h12m-6-6v12"/>
+                <path stroke-width="1.6" d="M49 80q6-3 12 3q2-6 10-8m-6-7q4-2 7 2q2-5 6-5m-41 5q4-1 7 3q3-5 7-5"/>
+              </g>
+              <g fill="#133829">
+                <circle cx="144" cy="18" r="5"/><circle cx="157" cy="18" r="5"/>
+              </g>
+              <rect width="300" height="300" filter="url(#grain)" opacity=".25" style="mix-blend-mode:multiply"/>
+            </svg>
+          </div>
+        </figure>
+        <h1 id="title">Spotify <em>Analytics<span>.</span></em></h1>
+        <p>I built this dashboard to see how my listening changes over time and which artists I keep coming back to.</p>
+        <div class="actions">
+          <a class="jump" href="#demo">Explore the demo <span aria-hidden="true">↓</span></a>
+          <button id="about" aria-haspopup="dialog">How it works <span aria-hidden="true">+</span></button>
+        </div>
+      </section>
+      <section id="demo" aria-labelledby="listening" tabindex="-1">
+        <div class="panel-title">
+          <h2 id="listening">Listening history</h2>
+          <span class="sample">Sample data</span>
+        </div>
+        <div class="controls" role="group" aria-label="Listening period">
+          <button data-period="7" aria-pressed="false">7 days</button>
+          <button data-period="30" aria-pressed="false">30 days</button>
+          <button data-period="365" aria-pressed="true">1 year</button>
+        </div>
+        <noscript>Enable JavaScript to explore the sample listening history.</noscript>
+        <div class="metrics" aria-live="polite" aria-atomic="true">
+          <div><strong id="plays">—</strong>Plays</div>
+          <div><strong id="minutes">—</strong>Minutes</div>
+          <div><strong id="artists">—</strong>Artists</div>
+        </div>
+        <div class="chart-info">
+          <span id="unit"></span><span id="dates"></span>
+          <button id="clear" hidden aria-label="Show the full listening period">Reset ×</button>
+        </div>
+        <div class="bars" role="group" aria-label="Filter the rankings by period"></div>
+        <div class="ranking-head">
+          <div role="group" aria-label="Rank by plays">
+            <button data-rank="tracks" aria-pressed="true">Top tracks</button>
+            <button data-rank="artists" aria-pressed="false">Top artists</button>
+          </div>
+          <span>Plays</span>
+        </div>
+        <ol id="ranking"></ol>
+      </section>
+    </main>
+  </div>
+  <dialog aria-labelledby="detail-title">
+    <form method="dialog"><button aria-label="Close details" autofocus>×</button></form>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>
